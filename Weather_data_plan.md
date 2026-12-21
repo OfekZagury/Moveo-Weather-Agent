@@ -8,7 +8,12 @@
 - Thresholds: absolute only. One fixed set of values for every hub, defined per hazard group in the Hazards list.
 - Frequent nuisances vs. rare catastrophes: have data for each hazard group its return periods ("1-in-10 / 1-in-50 year event"), its consecutive days and typical recovery time. The sum of all hazard groups for a hub will be calculated to: expected annual impact
 - The weather is measured at the hub's coordinates from `hubs.json`. Region questions (e.g. "Midwest") use the hub's `region` field.
-- Answer on time period of data gradually: 10 - 30 years only important hazard events, 5-10 years more frequent event, 0-5 years actual count of days shutdowns and more details
+- Data window: **1996–2025 (30 full years)** for all sources, so daily weather and event records cover the same years
+  * Why 30 years: rare hazards (e.g. a hurricane or ice storm in one zone, once every 10–20 years) need a long record; 10 years would give 0 or 1 events and a misleading probability. 30 years is also the WMO standard period for climate normals
+  * Why from 1996: event records include all event types only from 1996; earlier years would mix in a different kind of record
+  * Annual probability per hub, per hazard group = years with at least 1 event ÷ 30
+  * Trend check: the same rate over the last 10 years (2016–2025), shown next to the 30-year rate to tell if a hazard is rising or falling at the hub
+  * Caveat: even with 30 years, hurricane probability for a single hub is uncertain because the number of events is small
 - Hazard groups: the 5 groups in the Hazards list (Winter, Tropical cyclone, Flood, Severe storms, Extreme heat)
 - what conditions cannot be avoided and are not solvable no matter how much will be spent on them? 
 for example, a snow closes all roads around hub, will it matter how we invest in it?
@@ -17,7 +22,7 @@ for example, a snow closes all roads around hub, will it matter how we invest in
 **daily weather** source for everyday measurements, plus **event records** for the hazards that daily weather can't measure (ice amounts, hurricanes, flood type, tornadoes, hail).
 - Data is needed for every hub in `hubs.json`
 - All values in US units (°F, inches, mph, miles)
-- Time range is decided in the API selection
+- Time range: 1996–2025 (see the data window in Weather Data requirements)
 
 ### 1. Daily weather
 One record per hub, per day, at the hub's coordinates.
@@ -25,7 +30,7 @@ One record per hub, per day, at the hub's coordinates.
 | Variable | Unit | Used for |
 |---|---|---|
 | Max / min temperature | °F | Winter (min ≤ 0°F), Extreme heat (max ≥ 110°F) |
-| Max heat index (or humidity / dew point to calculate it) | °F | Extreme heat (≥ 115°F) |
+| Max heat index (apparent temperature) | °F | Extreme heat (≥ 115°F) |
 | Precipitation total | in | Flood (≥ 3" in a day) |
 | Snowfall | in | Winter (≥ 6" in a day), snowfall-day questions (e.g. Denver) |
 | Max wind gust | mph | Winter (blizzard: snow with gusts ≥ 35 mph), Severe storms (≥ 58 mph) |
@@ -38,22 +43,22 @@ Daily weather data usually doesn't include ice amounts, so these come from event
 | Field | Unit |
 |---|---|
 | Date (start and end) | date |
-| Ice accumulation | in |
-| Location (county or coordinates) | - |
+| Ice accumulation (only in the event's text description, when mentioned) | in |
+| Location (forecast zone) | - |
 
-Used for: Winter (ice ≥ 0.25").
+Used for: Winter (Ice Storm event in the hub's forecast zone). An Ice Storm event is normally recorded when ice reaches the local warning level (typically 0.25–0.5"), so the event itself stands in for the ice ≥ 0.25" threshold.
 
-### 3. Tropical storm / hurricane tracks or events near each hub
-Either storm **tracks** (position and strength over time, so the distance to each hub can be calculated) or storm **events** reported for the hub's area.
+### 3. Tropical storm / hurricane events
+Hurricane and tropical storm events recorded in the hub's forecast zone.
 
 | Field | Unit |
 |---|---|
-| Storm name | - |
+| Event type (Hurricane / Tropical Storm) | - |
 | Date (start and end) | date |
-| Max wind / category | mph / 1–5 |
-| Closest distance to the hub | mi |
+| Location (forecast zone) | - |
+| Storm name, max wind / category (only in the event's text description, when mentioned) | - / mph / 1–5 |
 
-Used for: Tropical cyclone (winds ≥ 39 mph within 50 mi of the hub), e.g. Miami vs Houston.
+Used for: Tropical cyclone (Hurricane or Tropical Storm event in the hub's forecast zone), e.g. Miami vs Houston.
 
 ### 4. Flood events with type
 Flood history for each hub.
@@ -87,16 +92,17 @@ Besides the fields above, every event should have, where available:
 - **Short description**: lets the agent cite real events when explaining a ranking (e.g. "the Feb 2021 freeze in Dallas")
 
 ### Matching events to a hub
-- An event belongs to a hub if it is in the hub's county, or within the group's radius from the hub's coordinates (50 mi for tropical cyclones, 10 mi for tornadoes)
-- Event records are usually reported by county, so `hubs.json` may need a county field. To be decided in the API selection
+- An event belongs to a hub if it is recorded in the hub's **county** or **forecast zone**, or is within the group's radius from the hub's coordinates (10 mi for tornadoes)
+- County-based events: Flash Flood, Flood, Tornado, Hail, Thunderstorm Wind. Zone-based events: Ice Storm, Winter Storm, Heavy Snow, Blizzard, Extreme Cold/Wind Chill, Heat / Excessive Heat, Hurricane, Tropical Storm, Coastal Flood, Storm Surge/Tide
+- `hubs.json` holds each hub's `state_fips`, `county_fips`, `forecast_zone` and `nws_office` for this matching
 - No double counting: each event is counted in one hazard group only. A hurricane's flooding is a flood event with cause "tropical cyclone"
 
 # Hazards list
 
 | # | Hazard group | Includes | How it closes the hub | Absolute disruption threshold (starting assumption) |
 |---|---|---|---|---|
-| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow with gusts ≥ 35 mph (blizzard), or ice accumulation ≥ 0.25", or min temperature ≤ 0°F |
-| 2 | Tropical cyclone | Hurricane, tropical storm | Damage, power, evacuation | A tropical storm or hurricane (winds ≥ 39 mph) passing within 50 mi of the hub |
+| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow with gusts ≥ 35 mph (blizzard), or an Ice Storm event recorded in the hub's forecast zone (stands in for ice ≥ 0.25"), or min temperature ≤ 0°F |
+| 2 | Tropical cyclone | Hurricane, tropical storm | Damage, power, evacuation | A Hurricane or Tropical Storm event (winds ≥ 39 mph) recorded in the hub's forecast zone |
 | 3 | Flood | One hazard with a flood type field: flash / river / coastal (incl. storm surge) | Access, water inside, evacuation (coastal) | Daily precipitation ≥ 3", or a recorded flood event in the hub's area |
 | 4 | Severe storms | Tornado, hail, thunderstorm wind / derecho | Damage, power | Wind gust ≥ 58 mph, or hail ≥ 2", or a tornado (EF1+) within 10 mi |
 | 5 | Extreme heat | Extreme levels only | Power (grid failure / rolling blackouts), unsafe for staff | Max temperature ≥ 110°F, or heat index ≥ 115°F |
@@ -107,12 +113,37 @@ Out of scope for the MVP: wildfire, earthquake (not weather).
 
 
 ## Weather API
-- Weather API: need to explore options
 - Requirements from API:
 * Public
 * very commonly used 
 * Reliable
 * Have all the data needed for the agent described in the 'Weather Data and questions'
+
+### Selected sources
+
+| # | Data kind | Source | Access | Key fields |
+|---|---|---|---|---|
+| 1 | Daily weather | **Open-Meteo Historical Weather API** | REST / JSON, no key. `https://archive-api.open-meteo.com/v1/archive` | Daily: `temperature_2m_max`, `temperature_2m_min`, `apparent_temperature_max` (heat index), `precipitation_sum`, `snowfall_sum`, `wind_gusts_10m_max`. Units: `temperature_unit=fahrenheit`, `wind_speed_unit=mph`, `precipitation_unit=inch` |
+| 2 | Ice / freezing rain | **NOAA Storm Events Database** | Yearly CSV files (gz) | `event_type = Ice Storm` (zone-based). Ice amount only in `event_narrative` |
+| 3 | Hurricanes / tropical storms | **NOAA Storm Events Database** | Yearly CSV files (gz) | `event_type = Hurricane (Typhoon)`, `Tropical Storm`, `Tropical Depression` (zone-based) |
+| 4 | Flood events with type | **NOAA Storm Events Database** | Yearly CSV files (gz) | `Flash Flood` → flash, `Flood` → river (also includes slow urban floods), `Coastal Flood` / `Storm Surge/Tide` → coastal. `flood_cause` gives the cause |
+| 5 | Tornado and hail | **NOAA Storm Events Database** | Yearly CSV files (gz) | Tornado: `tor_f_scale` (EF0–EF5), `begin_lat/lon`, `end_lat/lon`, `tor_length`, `tor_width`. Hail: `magnitude` = hail size (in). Thunderstorm Wind: `magnitude` = gust in knots (× 1.15 for mph) |
+
+Data window for all sources: 1996–2025 (see Weather Data requirements).
+
+### NOAA Storm Events Database details
+- Files: `https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/`, one file per year: `StormEvents_details-ftp_v1.0_dYYYY_cYYYYMMDD.csv.gz` (`d` = data year, `c` = file creation date; use the newest `c` for each year). About 10–16 MB compressed per year
+- Coverage: all event types from 1996 (earlier years have tornado / hail / wind only), updated up to recent months
+- Fields used for all events: `event_type`, `begin_date_time`, `end_date_time`, `state_fips`, `cz_type` (C = county, Z = forecast zone), `cz_fips`, `cz_name`, `wfo`, `damage_property` (e.g. `10.00K`, `1.50M`), `event_narrative`, `episode_narrative`
+- No query API: the ingest script downloads the yearly files once, filters them to the 15 hubs and saves the result as JSON. Not fetched at request time
+
+### How each source is used
+- **Offline ingest script** (run once, then on a schedule): Open-Meteo daily data for each hub + Storm Events files → filtered and calculated per hub → saved to static JSON
+- **Live call at question time** (optional): Open-Meteo for questions on a time range not stored (e.g. "% of days with snowfall in Denver last year")
+
+### References
+- Open-Meteo: https://open-meteo.com/en/docs/historical-weather-api
+- Storm Events files and format: https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/ (format: `Storm-Data-Bulk-csv-Format.pdf` in the same folder)
 
 # Weather risk and investment priority ranking and KPI
 How should the ranking be done, what logic can be used, take these points into considerations:
