@@ -50,9 +50,16 @@ City: str, risk: float, risk_justification: str, usual_conditions_summary: str, 
 - What are the different weather conditions, and which of them require caring and should trigger investments
 - Seasons and impact on cities and seasoning cycles
 - Different kinds of risks: extreme warm, raining, snowing, hazards as tornadoes and hurricanes, what actually affects distribution
-- How should the ranking be done, what logic can be used
 - what conditions cannot be avoided and are not solvable no matter how much will be spent on them? 
 for example, a snow closes all roads around hub, will it matter how we invest in it?
+
+# Weather risk and investment priority ranking and KPI
+How should the ranking be done, what logic can be used, take these points into considerations:
+1. Priority of location of a hub - if its central and has access to many other roads and hubs connected to it
+2. Severeness of the optional weather hazards in the area
+3. What operations the hub needs? (only roof, stronger walls) how much work and investments is it, how much time it takes
+4. Will extra investment in hub resilience improve the chances of hub to still work under hazard conditions
+5. What is the time period of hazards and conditions? long time periods should be considered with higher priority
 
 ## API
 - Weather API: need to explore options
@@ -67,7 +74,7 @@ for example, a snow closes all roads around hub, will it matter how we invest in
 - Clearly communicate assumptions, uncertainty and scoping
 
 ## Mission moving on
-- Find what kinds of weather data needed, complete 'Weather Data and questions'
+- Find what kinds of weather data needed, complete 'Weather Data and questions', 'Weather risk and investment priority'
 - Find weather API
 - Select tech stacks for each point
 - Plan architecture: 
