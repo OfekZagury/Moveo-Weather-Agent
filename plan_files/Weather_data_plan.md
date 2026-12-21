@@ -95,6 +95,8 @@ Besides the fields above, every event should have, where available:
 - An event belongs to a hub if it is recorded in the hub's **county** or **forecast zone**, or is within the group's radius from the hub's coordinates (10 mi for tornadoes)
 - County-based events: Flash Flood, Flood, Tornado, Hail, Thunderstorm Wind. Zone-based events: Ice Storm, Winter Storm, Heavy Snow, Blizzard, Extreme Cold/Wind Chill, Heat / Excessive Heat, Hurricane, Tropical Storm, Coastal Flood, Storm Surge/Tide
 - `hubs.json` holds each hub's `state_fips`, `county_fips`, `forecast_zone` and `nws_office` for this matching
+- Zones were renumbered during 1996–2025 (e.g. Chicago zone 14 "Cook" → 104 "Central Cook" in 2020, Phoenix 23 "Greater Phoenix Area" → 543 "Central Phoenix" in 2018, Miami uses both 74 "Metropolitan Miami-Dade" and 173 "Coastal Miami-Dade"). So each hub has `storm_events_zones` in `hubs.json`: all zone numbers that covered it over the years + a regex its zone name must match. A zone record matches only if both fit (a reused number in another place does not match)
+- Tornadoes are matched by distance only: the shortest distance from the hub to the tornado path (begin to end point) ≤ 10 mi. Records without coordinates fall back to the county
 - No double counting: each event is counted in one hazard group only. A hurricane's flooding is a flood event with cause "tropical cyclone"
 
 # Hazards list
@@ -146,7 +148,7 @@ Open-Meteo:
 - All 15 hubs return all 6 daily variables with no missing values
 - Full window per hub (1996-01-01 to 2025-12-31): 10,958 days, ~0.5 MB, ~1 s per request
 - `snowfall_sum` comes back in inches when `precipitation_unit=inch` (checked in `daily_units`)
-- Rate limit: a 30-year request counts as many calls. The 3rd full-window request within a minute got HTTP 429 ("Minutely API request limit exceeded"), so the ingest script waits 65 s between hubs (~15 min for 15 hubs)
+- Rate limit: a 30-year request counts as many calls. The 3rd full-window request within a minute got HTTP 429 ("Minutely API request limit exceeded"), so the ingest script waits between hubs and retries on 429. The hourly limit (5,000 calls) is also reached after ~7–10 full-window requests, so a full fetch of the 15 hubs takes ~1–2 hours (the script waits 15 min on "Hourly API request limit exceeded" and skips hubs already saved when restarted)
 - Live call (1 hub, 1 year, 1 variable): 0.4 s, fast enough for `query_live_weather`
 - Model data smooths extremes: Denver averages 46" of snow a year (less than station records), and gusts ≥ 58 mph appear only 0–0.2 days a year. Severe storm wind comes mainly from Storm Events `Thunderstorm Wind` records
 - Example: Denver 2025 had snowfall ≥ 0.1" on 33 of 365 days (9.0%)
@@ -158,7 +160,9 @@ Storm Events:
 - `TOR_F_SCALE` can be `EFU` (rating unknown): not counted as EF1+
 - `DAMAGE_PROPERTY` looks like `0.25K` / `1.50M` and is empty in ~15% of rows (treated as unknown, not 0)
 - Event narratives are short (median 105 characters), so the 300-character cut rarely shortens them; `events.json` is likely ~1–2 MB
-- Not checked yet: how many Hurricane / Tropical Storm / Ice Storm records match the hubs' zones (not in the sample). The first full run of `fetch_storm_events.py` shows it
+- Full run of `fetch_storm_events.py` (2026-12-21): 13,770 records matched to the hubs (18 MB raw). Known storms are found (e.g. Miami: Katrina and Wilma 2005; Houston: Rita 2005, Ike 2008, Harvey 2017). The event type is `Hurricane (Typhoon)`; plain `Hurricane` does not appear
+- Gap found: the 2024 file has no Harris County (Houston) records at all for July 2024, so Hurricane Beryl is missing. Storm Events can have such gaps; the agent should say that event records may be incomplete
+- `DAMAGE_PROPERTY` is empty in 27% of matched records. Narratives: median 97 characters, 90% under 481
 
 ### References
 - Open-Meteo: https://open-meteo.com/en/docs/historical-weather-api
@@ -235,7 +239,7 @@ Both factors use the hazard rates (EAI is part of IPS). All scoring is determini
 
 
 # Database
-Static JSON files, written by the offline ingest script (see "How each source is used"). The agent only reads them.
+Static JSON files in `data/`, written by the offline ingest scripts (see "How each source is used"). The agent only reads them.
 
 | File | What it holds | Expected size |
 |---|---|---|

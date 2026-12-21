@@ -106,10 +106,10 @@ Fixed content, the same for every question, so it goes in the prompt and not in 
 - Severity tiers and recovery days, avoidable shares, the fixes table with cost and time tiers (KPI section)
 - What EAI and IPS mean, in one line each
 - Data limits and assumptions, and what is out of scope: forecasts, places that are not one of the 15 hubs, the money a closure costs the business
-- Question → answer examples: `agent_examples.json` (which tools to call and how to answer)
+- Question → answer examples: `data/agent_examples.json` (which tools to call and how to answer)
 
 ## Data the agent has in database
-Static JSON files written by the offline ingest script. Full schemas in Weather_data_plan.md, section Database.
+Static JSON files in `data/`, written by the offline ingest scripts. Full schemas in Weather_data_plan.md, section Database.
 Every file has `last_update` (script run date) and `data_through` (last date covered by the data).
 - `hubs.json`: the hubs, plus for each hub:
   * scores: risk factor (EAI) and investment priority factor (IPS), per hazard group and total
@@ -142,18 +142,24 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
   * Later, if chats must be shared or used on several devices: Postgres or Redis from the Vercel marketplace, tables `conversations` / `messages`, endpoints `GET/POST /api/conversations`, `GET /api/conversations/{id}`, and sign-in
 - Scheduled ingest and alert: a monthly GitHub Action runs the ingest scripts, commits the new JSON files (Vercel redeploys) and runs the alert check
 
+## Folder layout
+- `plan_files/`: the plan markdown files
+- `data/`: `hubs.json`, `agent_examples.json` and the database files the agent reads
+- `data/raw/`: raw fetched data, a local cache for the ingest scripts (not committed, see `.gitignore`)
+- `scripts/`: one script per file
+
 ## Scripts
 | Script | What it does |
 |---|---|
 | `scripts/check_sources.py` | Checks that every planned field can be fetched from both sources (written and run, results in Weather_data_plan.md) |
-| `ingest/fetch_weather.py` | One Open-Meteo request per hub for 1996–2025, waits 65 s between hubs (rate limit). Saves raw daily data to `data/raw/` (local cache, not committed) |
-| `ingest/fetch_storm_events.py` | Downloads the 30 yearly Storm Events files (newest version of each, ~342 MB), unzips them and keeps only rows for the hubs' counties and zones, plus tornadoes within 10 mi. Dates from `BEGIN_YEARMONTH` + `BEGIN_DAY` |
-| `ingest/build_database.py` | Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
-| `ingest/check_alerts.py` | Compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
+| `scripts/fetch_weather.py` | **Done.** One Open-Meteo request per hub for 1996–2025, waits between hubs and retries on HTTP 429 (rate limit), skips hubs already fetched. Saves `data/raw/weather_daily/<hub_id>.json` (local cache, not committed) |
+| `scripts/fetch_storm_events.py` | **Done.** Streams the 30 yearly Storm Events files (newest version of each, ~342 MB, not saved), keeps only the planned event types in the hubs' counties and zones, plus tornadoes whose path passes within 10 mi. Dates from `BEGIN_YEARMONTH` + `BEGIN_DAY`. Saves `data/raw/storm_events/<year>.json` (local cache, not committed) |
+| `scripts/build_database.py` | Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
+| `scripts/check_alerts.py` | Compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
 | `api/index.py` | FastAPI app: `POST /api/chat` |
 | `agent/tools.py` | The 7 tools |
-| `agent/prompt.py` | The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `agent_examples.json` |
-| `evals/run_evals.py` | Runs a set of questions from `agent_examples.json`, checks which tools were called and the key numbers in the answer |
+| `agent/prompt.py` | The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `data/agent_examples.json` |
+| `evals/run_evals.py` | Runs a set of questions from `data/agent_examples.json`, checks which tools were called and the key numbers in the answer |
 
 ## Project Requirements
 - Include some deterministic scoring or ranking logic (not only LLM output)
