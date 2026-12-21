@@ -23,7 +23,6 @@
 - Update city ranking of risk (maybe can be implemented solely with python code)
 - get a statistic on city weather history based on requested time frame
 
-
 # Data the agent has in database
 - A list of US main cities and their weather exposure rank with last_update date of rank, to know if it needs to be updated
 also should be saved for each city:
@@ -37,7 +36,7 @@ City: str, risk: float, risk_justification: str, usual_conditions_summary: str, 
 - Deployment: Vercel / azure
 - Python agent: langgraph / langchain / ...
 - Chatbot framework: Flask / FastApi
-- Database: Neon Postgres / MongoDB / 
+- Database: Neon Postgres / MongoDB / JSON Static files
 - Caching: Redis
 - Queue: RabbitMQ
 
@@ -52,3 +51,12 @@ City: str, risk: float, risk_justification: str, usual_conditions_summary: str, 
 - Enforce a structured output format (JSON schema) between the LLM and code
 - Include a small evaluation set and a way to run it
 - Clearly communicate assumptions, uncertainty and scoping
+
+## Mission moving on
+- Find weather API
+- Select tech stacks for each point
+- Plan architecture: 
+1. DataBase
+2. Caching
+3. Agent toools
+4. services and networking between them
