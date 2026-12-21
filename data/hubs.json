@@ -44,22 +44,22 @@
         "name_pattern": "COOK"
       },
       "scores": {
-        "eai_total": 18.73,
-        "ips_max": 3.85,
+        "eai_total": 23.77,
+        "ips_max": 4.1,
         "top_investment_group": "flood",
         "by_group": {
           "winter": {
-            "eai": 2.67,
-            "ips": 1.2,
-            "annual_probability": 0.57,
-            "return_period_years": 1.76,
+            "eai": 7.03,
+            "ips": 3.17,
+            "annual_probability": 0.8,
+            "return_period_years": 1.25,
             "severe_return_period_years": 3.33,
-            "eai_last_10y": 2.1,
-            "trend_ratio": 0.79,
-            "share_of_total": 0.14,
-            "eai_after_fix": 1.87,
-            "events_30y": 26,
-            "severe_events_30y": 10,
+            "eai_last_10y": 5.0,
+            "trend_ratio": 0.71,
+            "share_of_total": 0.3,
+            "eai_after_fix": 4.92,
+            "events_30y": 59,
+            "severe_events_30y": 12,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
@@ -85,17 +85,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 10.27,
-            "ips": 3.85,
+            "eai": 10.93,
+            "ips": 4.1,
             "annual_probability": 0.93,
             "return_period_years": 1.07,
-            "severe_return_period_years": 2.73,
-            "eai_last_10y": 13.4,
-            "trend_ratio": 1.31,
-            "share_of_total": 0.55,
-            "eai_after_fix": 5.13,
+            "severe_return_period_years": 2.0,
+            "eai_last_10y": 13.8,
+            "trend_ratio": 1.26,
+            "share_of_total": 0.46,
+            "eai_after_fix": 5.47,
             "events_30y": 100,
-            "severe_events_30y": 14,
+            "severe_events_30y": 19,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -110,7 +110,7 @@
             "severe_return_period_years": 3.0,
             "eai_last_10y": 7.5,
             "trend_ratio": 1.29,
-            "share_of_total": 0.31,
+            "share_of_total": 0.24,
             "eai_after_fix": 1.74,
             "events_30y": 121,
             "severe_events_30y": 12,
@@ -145,10 +145,10 @@
         "top_event_ids": [
           "chicago-flood-1997-02-21",
           "chicago-flood-2002-05-11",
-          "chicago-flood-2025-08-17"
+          "chicago-winter-2006-11-30"
         ],
-        "risk_text": "Chicago is expected to be closed by weather about 18.7 days a year (based on 1996-2025). The main driver is flood (55% of the total, 10.3 days a year): 100 events in 30 years, 14 of them severe, in 93% of years, about 1 in 1.1 years. In 2016-2025 it was higher than the 30-year average (1.3x). Second: severe storms (31%, 5.8 days a year). Worst event: flood (river) starting 1997-02-21, 15 closure days (Flood event recorded in Woodford).",
-        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 3.85). It could avoid about 5.1 of 10.3 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Chicago is expected to be closed by weather about 23.8 days a year (based on 1996-2025). The main driver is flood (46% of the total, 10.9 days a year): 100 events in 30 years, 19 of them severe, in 93% of years, about 1 in 1.1 years. In 2016-2025 it was higher than the 30-year average (1.3x). Second: winter (30%, 7.0 days a year). Worst event: flood (river) starting 1997-02-21, 19 closure days (Flood event recorded in Woodford).",
+        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 4.10). It could avoid about 5.5 of 10.9 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -178,22 +178,22 @@
         "name_pattern": "HENNEPIN"
       },
       "scores": {
-        "eai_total": 23.03,
-        "ips_max": 4.13,
+        "eai_total": 30.47,
+        "ips_max": 6.2,
         "top_investment_group": "winter",
         "by_group": {
           "winter": {
-            "eai": 13.77,
-            "ips": 4.13,
-            "annual_probability": 0.97,
-            "return_period_years": 1.03,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 16.3,
-            "trend_ratio": 1.18,
-            "share_of_total": 0.6,
-            "eai_after_fix": 9.64,
-            "events_30y": 118,
-            "severe_events_30y": 2,
+            "eai": 20.67,
+            "ips": 6.2,
+            "annual_probability": 1.0,
+            "return_period_years": 1.0,
+            "severe_return_period_years": 10.0,
+            "eai_last_10y": 24.0,
+            "trend_ratio": 1.16,
+            "share_of_total": 0.68,
+            "eai_after_fix": 14.47,
+            "events_30y": 180,
+            "severe_events_30y": 3,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
@@ -219,17 +219,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 4.17,
-            "ips": 1.04,
+            "eai": 4.7,
+            "ips": 1.18,
             "annual_probability": 0.67,
             "return_period_years": 1.5,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 2.1,
-            "trend_ratio": 0.5,
-            "share_of_total": 0.18,
-            "eai_after_fix": 2.08,
+            "severe_return_period_years": 5.0,
+            "eai_last_10y": 2.5,
+            "trend_ratio": 0.53,
+            "share_of_total": 0.15,
+            "eai_after_fix": 2.35,
             "events_30y": 39,
-            "severe_events_30y": 2,
+            "severe_events_30y": 6,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -244,7 +244,7 @@
             "severe_return_period_years": 5.0,
             "eai_last_10y": 4.2,
             "trend_ratio": 0.82,
-            "share_of_total": 0.22,
+            "share_of_total": 0.17,
             "eai_after_fix": 1.53,
             "events_30y": 106,
             "severe_events_30y": 9,
@@ -277,12 +277,12 @@
       "justification": {
         "top_risk_group": "winter",
         "top_event_ids": [
+          "minneapolis-winter-2004-01-22",
           "minneapolis-winter-2013-12-29",
-          "minneapolis-winter-2021-02-06",
-          "minneapolis-flood-2010-03-20"
+          "minneapolis-winter-2021-02-06"
         ],
-        "risk_text": "Minneapolis is expected to be closed by weather about 23.0 days a year (based on 1996-2025). The main driver is winter (60% of the total, 13.8 days a year): 118 events in 30 years, 2 of them severe, in 97% of years, about 1 in 1.0 years. In 2016-2025 it was higher than the 30-year average (1.2x). Second: severe storms (22%, 5.1 days a year). Worst event: winter (cold) starting 2013-12-29, 13 closure days (Min temperature -21°F).",
-        "investment_text": "Best investment: backup generator, roof snow-load reinforcement, snow and ice removal contract against winter (IPS 4.13). It could avoid about 4.1 of 13.8 closure days a year (30% avoidable share). Cost tier 2 ($100k-$1M), time tier 1 (under 3 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Minneapolis is expected to be closed by weather about 30.5 days a year (based on 1996-2025). The main driver is winter (68% of the total, 20.7 days a year): 180 events in 30 years, 3 of them severe, in 100% of years, about 1 in 1.0 years. In 2016-2025 it was higher than the 30-year average (1.2x). Second: severe storms (17%, 5.1 days a year). Worst event: winter (winter_storm) starting 2004-01-22, 15 closure days (Winter Storm event recorded in Hennepin).",
+        "investment_text": "Best investment: backup generator, roof snow-load reinforcement, snow and ice removal contract against winter (IPS 6.20). It could avoid about 6.2 of 20.7 closure days a year (30% avoidable share). Cost tier 2 ($100k-$1M), time tier 1 (under 3 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -313,22 +313,22 @@
         "name_pattern": "WAYNE"
       },
       "scores": {
-        "eai_total": 10.03,
-        "ips_max": 1.2,
-        "top_investment_group": "severe_storms",
+        "eai_total": 12.83,
+        "ips_max": 1.32,
+        "top_investment_group": "flood",
         "by_group": {
           "winter": {
-            "eai": 2.13,
-            "ips": 0.64,
-            "annual_probability": 0.47,
-            "return_period_years": 2.14,
-            "severe_return_period_years": 5.0,
-            "eai_last_10y": 1.7,
-            "trend_ratio": 0.8,
-            "share_of_total": 0.21,
-            "eai_after_fix": 1.49,
-            "events_30y": 22,
-            "severe_events_30y": 6,
+            "eai": 4.13,
+            "ips": 1.24,
+            "annual_probability": 0.7,
+            "return_period_years": 1.43,
+            "severe_return_period_years": 4.29,
+            "eai_last_10y": 2.7,
+            "trend_ratio": 0.65,
+            "share_of_total": 0.32,
+            "eai_after_fix": 2.89,
+            "events_30y": 41,
+            "severe_events_30y": 7,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
@@ -354,17 +354,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 4.47,
-            "ips": 1.12,
+            "eai": 5.27,
+            "ips": 1.32,
             "annual_probability": 0.6,
             "return_period_years": 1.67,
-            "severe_return_period_years": 6.0,
-            "eai_last_10y": 8.5,
-            "trend_ratio": 1.9,
-            "share_of_total": 0.45,
-            "eai_after_fix": 2.23,
+            "severe_return_period_years": 4.29,
+            "eai_last_10y": 10.5,
+            "trend_ratio": 1.99,
+            "share_of_total": 0.41,
+            "eai_after_fix": 2.63,
             "events_30y": 36,
-            "severe_events_30y": 5,
+            "severe_events_30y": 11,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -379,7 +379,7 @@
             "severe_return_period_years": 6.0,
             "eai_last_10y": 2.9,
             "trend_ratio": 0.84,
-            "share_of_total": 0.34,
+            "share_of_total": 0.27,
             "eai_after_fix": 1.03,
             "events_30y": 82,
             "severe_events_30y": 6,
@@ -412,12 +412,12 @@
       "justification": {
         "top_risk_group": "flood",
         "top_event_ids": [
-          "detroit-flood-2014-08-11",
           "detroit-flood-2020-05-18",
-          "detroit-flood-2020-06-01"
+          "detroit-flood-2020-06-01",
+          "detroit-flood-2020-07-01"
         ],
-        "risk_text": "Detroit is expected to be closed by weather about 10.0 days a year (based on 1996-2025). The main driver is flood (45% of the total, 4.5 days a year): 36 events in 30 years, 5 of them severe, in 60% of years, about 1 in 1.7 years. In 2016-2025 it was higher than the 30-year average (1.9x). Second: severe storms (34%, 3.4 days a year). Worst event: flood (river) starting 2014-08-11, 8 closure days (Flood event 3.5 mi from the hub).",
-        "investment_text": "Best investment: roof and door hardening, backup generator against severe storms (IPS 1.20). It could avoid about 2.4 of 3.4 closure days a year (70% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Detroit is expected to be closed by weather about 12.8 days a year (based on 1996-2025). The main driver is flood (41% of the total, 5.3 days a year): 36 events in 30 years, 11 of them severe, in 60% of years, about 1 in 1.7 years. In 2016-2025 it was higher than the 30-year average (2.0x). Second: winter (32%, 4.1 days a year). Worst event: flood (river) starting 2020-05-18, 12 closure days (Flood event 9.6 mi from the hub).",
+        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 1.32). It could avoid about 2.6 of 5.3 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -449,22 +449,22 @@
         "name_pattern": "MARION"
       },
       "scores": {
-        "eai_total": 14.33,
+        "eai_total": 17.9,
         "ips_max": 3.46,
         "top_investment_group": "severe_storms",
         "by_group": {
           "winter": {
-            "eai": 1.93,
-            "ips": 0.87,
-            "annual_probability": 0.47,
-            "return_period_years": 2.14,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 1.6,
-            "trend_ratio": 0.83,
-            "share_of_total": 0.13,
-            "eai_after_fix": 1.35,
-            "events_30y": 22,
-            "severe_events_30y": 2,
+            "eai": 4.17,
+            "ips": 1.88,
+            "annual_probability": 0.7,
+            "return_period_years": 1.43,
+            "severe_return_period_years": 10.0,
+            "eai_last_10y": 3.1,
+            "trend_ratio": 0.74,
+            "share_of_total": 0.23,
+            "eai_after_fix": 2.92,
+            "events_30y": 41,
+            "severe_events_30y": 3,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
@@ -490,17 +490,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 5.8,
-            "ips": 2.17,
+            "eai": 7.13,
+            "ips": 2.68,
             "annual_probability": 0.83,
             "return_period_years": 1.2,
-            "severe_return_period_years": 30.0,
-            "eai_last_10y": 4.3,
-            "trend_ratio": 0.74,
+            "severe_return_period_years": 5.0,
+            "eai_last_10y": 4.7,
+            "trend_ratio": 0.66,
             "share_of_total": 0.4,
-            "eai_after_fix": 2.9,
+            "eai_after_fix": 3.57,
             "events_30y": 66,
-            "severe_events_30y": 1,
+            "severe_events_30y": 11,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -515,7 +515,7 @@
             "severe_return_period_years": 3.75,
             "eai_last_10y": 6.8,
             "trend_ratio": 1.03,
-            "share_of_total": 0.46,
+            "share_of_total": 0.37,
             "eai_after_fix": 1.98,
             "events_30y": 149,
             "severe_events_30y": 11,
@@ -546,13 +546,13 @@
         }
       },
       "justification": {
-        "top_risk_group": "severe_storms",
+        "top_risk_group": "flood",
         "top_event_ids": [
           "indianapolis-flood-2008-02-05",
-          "indianapolis-severe_storms-2002-09-18",
-          "indianapolis-flood-2003-09-01"
+          "indianapolis-flood-2007-03-23",
+          "indianapolis-flood-2007-01-15"
         ],
-        "risk_text": "Indianapolis is expected to be closed by weather about 14.3 days a year (based on 1996-2025). The main driver is severe storms (46% of the total, 6.6 days a year): 149 events in 30 years, 11 of them severe, in 100% of years, about 1 in 1.0 years. In 2016-2025 it was about the same as the 30-year average (1.0x). Second: flood (40%, 5.8 days a year). Worst event: flood (river) starting 2008-02-05, 7 closure days (Flood event 7.8 mi from the hub).",
+        "risk_text": "Indianapolis is expected to be closed by weather about 17.9 days a year (based on 1996-2025). The main driver is flood (40% of the total, 7.1 days a year): 66 events in 30 years, 11 of them severe, in 83% of years, about 1 in 1.2 years. In 2016-2025 it was lower than the 30-year average (0.7x). Second: severe storms (37%, 6.6 days a year). Worst event: flood (river) starting 2008-02-05, 11 closure days (Flood event 7.8 mi from the hub).",
         "investment_text": "Best investment: roof and door hardening, backup generator against severe storms (IPS 3.46). It could avoid about 4.6 of 6.6 closure days a year (70% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
@@ -585,22 +585,22 @@
         "name_pattern": "JACKSON"
       },
       "scores": {
-        "eai_total": 19.07,
+        "eai_total": 23.37,
         "ips_max": 3.9,
         "top_investment_group": "severe_storms",
         "by_group": {
           "winter": {
-            "eai": 3.7,
-            "ips": 1.67,
-            "annual_probability": 0.63,
-            "return_period_years": 1.58,
-            "severe_return_period_years": 2.73,
-            "eai_last_10y": 2.1,
-            "trend_ratio": 0.57,
-            "share_of_total": 0.19,
-            "eai_after_fix": 2.59,
-            "events_30y": 35,
-            "severe_events_30y": 13,
+            "eai": 7.2,
+            "ips": 3.24,
+            "annual_probability": 0.8,
+            "return_period_years": 1.25,
+            "severe_return_period_years": 2.31,
+            "eai_last_10y": 5.1,
+            "trend_ratio": 0.71,
+            "share_of_total": 0.31,
+            "eai_after_fix": 5.04,
+            "events_30y": 62,
+            "severe_events_30y": 16,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
@@ -626,17 +626,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 7.93,
-            "ips": 2.98,
+            "eai": 8.73,
+            "ips": 3.27,
             "annual_probability": 0.87,
             "return_period_years": 1.15,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 7.1,
-            "trend_ratio": 0.89,
-            "share_of_total": 0.42,
-            "eai_after_fix": 3.97,
+            "severe_return_period_years": 5.0,
+            "eai_last_10y": 8.3,
+            "trend_ratio": 0.95,
+            "share_of_total": 0.37,
+            "eai_after_fix": 4.37,
             "events_30y": 89,
-            "severe_events_30y": 2,
+            "severe_events_30y": 8,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -651,7 +651,7 @@
             "severe_return_period_years": 2.31,
             "eai_last_10y": 8.9,
             "trend_ratio": 1.2,
-            "share_of_total": 0.39,
+            "share_of_total": 0.32,
             "eai_after_fix": 2.23,
             "events_30y": 143,
             "severe_events_30y": 22,
@@ -688,7 +688,7 @@
           "kansas_city-flood-2019-04-01",
           "kansas_city-flood-2019-06-01"
         ],
-        "risk_text": "Kansas City is expected to be closed by weather about 19.1 days a year (based on 1996-2025). The main driver is flood (42% of the total, 7.9 days a year): 89 events in 30 years, 2 of them severe, in 87% of years, about 1 in 1.1 years. In 2016-2025 it was lower than the 30-year average (0.9x). Second: severe storms (39%, 7.4 days a year). Worst event: flood (river) starting 2019-04-30, 9 closure days (Flood event 9.4 mi from the hub).",
+        "risk_text": "Kansas City is expected to be closed by weather about 23.4 days a year (based on 1996-2025). The main driver is flood (37% of the total, 8.7 days a year): 89 events in 30 years, 8 of them severe, in 87% of years, about 1 in 1.1 years. In 2016-2025 it was about the same as the 30-year average (0.9x). Second: severe storms (32%, 7.4 days a year). Worst event: flood (river) starting 2019-04-30, 13 closure days (Flood event 9.4 mi from the hub).",
         "investment_text": "Best investment: roof and door hardening, backup generator against severe storms (IPS 3.90). It could avoid about 5.2 of 7.4 closure days a year (70% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
@@ -721,21 +721,21 @@
         "name_pattern": "ST\\.? LOUIS \\(C\\)|ST\\.? LOUIS CITY"
       },
       "scores": {
-        "eai_total": 15.6,
+        "eai_total": 19.13,
         "ips_max": 4.29,
         "top_investment_group": "severe_storms",
         "by_group": {
           "winter": {
-            "eai": 1.2,
-            "ips": 0.54,
-            "annual_probability": 0.23,
-            "return_period_years": 4.29,
+            "eai": 3.93,
+            "ips": 1.77,
+            "annual_probability": 0.7,
+            "return_period_years": 1.43,
             "severe_return_period_years": 7.5,
-            "eai_last_10y": 0.6,
-            "trend_ratio": 0.5,
-            "share_of_total": 0.08,
-            "eai_after_fix": 0.84,
-            "events_30y": 11,
+            "eai_last_10y": 1.6,
+            "trend_ratio": 0.41,
+            "share_of_total": 0.21,
+            "eai_after_fix": 2.75,
+            "events_30y": 40,
             "severe_events_30y": 4,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
@@ -762,17 +762,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 6.23,
-            "ips": 2.34,
+            "eai": 7.03,
+            "ips": 2.64,
             "annual_probability": 0.8,
             "return_period_years": 1.25,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 7.6,
-            "trend_ratio": 1.22,
-            "share_of_total": 0.4,
-            "eai_after_fix": 3.12,
+            "severe_return_period_years": 3.75,
+            "eai_last_10y": 8.0,
+            "trend_ratio": 1.14,
+            "share_of_total": 0.37,
+            "eai_after_fix": 3.52,
             "events_30y": 65,
-            "severe_events_30y": 2,
+            "severe_events_30y": 8,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -787,7 +787,7 @@
             "severe_return_period_years": 1.88,
             "eai_last_10y": 10.0,
             "trend_ratio": 1.22,
-            "share_of_total": 0.52,
+            "share_of_total": 0.43,
             "eai_after_fix": 2.45,
             "events_30y": 157,
             "severe_events_30y": 22,
@@ -820,11 +820,11 @@
       "justification": {
         "top_risk_group": "severe_storms",
         "top_event_ids": [
-          "st_louis-flood-2019-06-02",
           "st_louis-flood-2008-06-04",
-          "st_louis-flood-2010-06-16"
+          "st_louis-flood-2010-06-16",
+          "st_louis-flood-2013-06-01"
         ],
-        "risk_text": "St. Louis is expected to be closed by weather about 15.6 days a year (based on 1996-2025). The main driver is severe storms (52% of the total, 8.2 days a year): 157 events in 30 years, 22 of them severe, in 97% of years, about 1 in 1.0 years. In 2016-2025 it was higher than the 30-year average (1.2x). Second: flood (40%, 6.2 days a year). Worst event: flood (river) starting 2019-06-02, 12 closure days (Flood event 8.9 mi from the hub).",
+        "risk_text": "St. Louis is expected to be closed by weather about 19.1 days a year (based on 1996-2025). The main driver is severe storms (43% of the total, 8.2 days a year): 157 events in 30 years, 22 of them severe, in 97% of years, about 1 in 1.0 years. In 2016-2025 it was higher than the 30-year average (1.2x). Second: flood (37%, 7.0 days a year). Worst event: flood (river) starting 2008-06-04, 13 closure days (Flood event 7.1 mi from the hub).",
         "investment_text": "Best investment: roof and door hardening, backup generator against severe storms (IPS 4.29). It could avoid about 5.7 of 8.2 closure days a year (70% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
@@ -857,22 +857,22 @@
         "name_pattern": "NEW YORK|MANHATTAN"
       },
       "scores": {
-        "eai_total": 22.3,
-        "ips_max": 4.74,
+        "eai_total": 24.33,
+        "ips_max": 4.84,
         "top_investment_group": "flood",
         "by_group": {
           "winter": {
-            "eai": 2.53,
-            "ips": 1.14,
-            "annual_probability": 0.57,
-            "return_period_years": 1.76,
-            "severe_return_period_years": 3.0,
-            "eai_last_10y": 3.8,
-            "trend_ratio": 1.5,
-            "share_of_total": 0.11,
-            "eai_after_fix": 1.77,
-            "events_30y": 25,
-            "severe_events_30y": 12,
+            "eai": 4.3,
+            "ips": 1.93,
+            "annual_probability": 0.7,
+            "return_period_years": 1.43,
+            "severe_return_period_years": 2.73,
+            "eai_last_10y": 4.5,
+            "trend_ratio": 1.05,
+            "share_of_total": 0.18,
+            "eai_after_fix": 3.01,
+            "events_30y": 39,
+            "severe_events_30y": 13,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
@@ -898,17 +898,17 @@
             "low_confidence": false
           },
           "flood": {
-            "eai": 12.63,
-            "ips": 4.74,
+            "eai": 12.9,
+            "ips": 4.84,
             "annual_probability": 0.97,
             "return_period_years": 1.03,
-            "severe_return_period_years": 4.29,
+            "severe_return_period_years": 3.75,
             "eai_last_10y": 11.2,
-            "trend_ratio": 0.89,
-            "share_of_total": 0.57,
-            "eai_after_fix": 6.32,
+            "trend_ratio": 0.87,
+            "share_of_total": 0.53,
+            "eai_after_fix": 6.45,
             "events_30y": 149,
-            "severe_events_30y": 12,
+            "severe_events_30y": 14,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -923,7 +923,7 @@
             "severe_return_period_years": 3.0,
             "eai_last_10y": 7.0,
             "trend_ratio": 1.03,
-            "share_of_total": 0.3,
+            "share_of_total": 0.28,
             "eai_after_fix": 2.04,
             "events_30y": 154,
             "severe_events_30y": 12,
@@ -956,12 +956,12 @@
       "justification": {
         "top_risk_group": "flood",
         "top_event_ids": [
+          "new_york-flood-2005-10-08",
           "new_york-flood-1996-01-19",
-          "new_york-flood-1996-12-06",
-          "new_york-flood-2005-10-08"
+          "new_york-flood-1996-12-06"
         ],
-        "risk_text": "New York is expected to be closed by weather about 22.3 days a year (based on 1996-2025). The main driver is flood (57% of the total, 12.6 days a year): 149 events in 30 years, 12 of them severe, in 97% of years, about 1 in 1.0 years. In 2016-2025 it was lower than the 30-year average (0.9x). Second: severe storms (30%, 6.8 days a year). Worst event: flood (river) starting 1996-01-19, 8 closure days (Flood event recorded in Eastern Columbia).",
-        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 4.74). It could avoid about 6.3 of 12.6 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "New York is expected to be closed by weather about 24.3 days a year (based on 1996-2025). The main driver is flood (53% of the total, 12.9 days a year): 149 events in 30 years, 14 of them severe, in 97% of years, about 1 in 1.0 years. In 2016-2025 it was lower than the 30-year average (0.9x). Second: severe storms (28%, 6.8 days a year). Worst event: flood (river) starting 2005-10-08, 12 closure days (Flood event 4.1 mi from the hub).",
+        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 4.84). It could avoid about 6.5 of 12.9 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -992,21 +992,21 @@
         "name_pattern": "FULTON"
       },
       "scores": {
-        "eai_total": 15.1,
+        "eai_total": 17.97,
         "ips_max": 1.9,
         "top_investment_group": "severe_storms",
         "by_group": {
           "winter": {
-            "eai": 0.73,
-            "ips": 0.22,
-            "annual_probability": 0.1,
-            "return_period_years": 10.0,
+            "eai": 3.47,
+            "ips": 1.04,
+            "annual_probability": 0.4,
+            "return_period_years": 2.5,
             "severe_return_period_years": 10.0,
-            "eai_last_10y": 0.0,
-            "trend_ratio": 0.0,
-            "share_of_total": 0.05,
-            "eai_after_fix": 0.51,
-            "events_30y": 4,
+            "eai_last_10y": 1.5,
+            "trend_ratio": 0.43,
+            "share_of_total": 0.19,
+            "eai_after_fix": 2.43,
+            "events_30y": 25,
             "severe_events_30y": 4,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
@@ -1022,7 +1022,7 @@
             "severe_return_period_years": 15.0,
             "eai_last_10y": 1.0,
             "trend_ratio": 0.34,
-            "share_of_total": 0.19,
+            "share_of_total": 0.16,
             "eai_after_fix": 2.05,
             "events_30y": 17,
             "severe_events_30y": 3,
@@ -1033,17 +1033,17 @@
             "low_confidence": false
           },
           "flood": {
-            "eai": 6.0,
-            "ips": 1.5,
+            "eai": 6.13,
+            "ips": 1.53,
             "annual_probability": 0.73,
             "return_period_years": 1.36,
-            "severe_return_period_years": 10.0,
+            "severe_return_period_years": 7.5,
             "eai_last_10y": 4.4,
-            "trend_ratio": 0.73,
-            "share_of_total": 0.4,
-            "eai_after_fix": 3.0,
+            "trend_ratio": 0.72,
+            "share_of_total": 0.34,
+            "eai_after_fix": 3.07,
             "events_30y": 68,
-            "severe_events_30y": 4,
+            "severe_events_30y": 5,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -1058,7 +1058,7 @@
             "severe_return_period_years": 7.5,
             "eai_last_10y": 6.8,
             "trend_ratio": 1.25,
-            "share_of_total": 0.36,
+            "share_of_total": 0.3,
             "eai_after_fix": 1.63,
             "events_30y": 133,
             "severe_events_30y": 5,
@@ -1092,10 +1092,10 @@
         "top_risk_group": "flood",
         "top_event_ids": [
           "atlanta-flood-2009-09-16",
-          "atlanta-tropical_cyclone-2005-07-10",
-          "atlanta-tropical_cyclone-2005-08-29"
+          "atlanta-flood-1998-03-08",
+          "atlanta-tropical_cyclone-2005-07-10"
         ],
-        "risk_text": "Atlanta is expected to be closed by weather about 15.1 days a year (based on 1996-2025). The main driver is flood (40% of the total, 6.0 days a year): 68 events in 30 years, 4 of them severe, in 73% of years, about 1 in 1.4 years. In 2016-2025 it was lower than the 30-year average (0.7x). Second: severe storms (36%, 5.4 days a year). Worst event: flood (river) starting 2009-09-16, 13 closure days (Flood event 1.9 mi from the hub).",
+        "risk_text": "Atlanta is expected to be closed by weather about 18.0 days a year (based on 1996-2025). The main driver is flood (34% of the total, 6.1 days a year): 68 events in 30 years, 5 of them severe, in 73% of years, about 1 in 1.4 years. In 2016-2025 it was lower than the 30-year average (0.7x). Second: severe storms (30%, 5.4 days a year). Worst event: flood (river) starting 2009-09-16, 13 closure days (Flood event 1.9 mi from the hub).",
         "investment_text": "Best investment: roof and door hardening, backup generator against severe storms (IPS 1.90). It could avoid about 3.8 of 5.4 closure days a year (70% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
@@ -1127,21 +1127,21 @@
         "name_pattern": "DADE"
       },
       "scores": {
-        "eai_total": 24.27,
-        "ips_max": 3.74,
+        "eai_total": 24.97,
+        "ips_max": 3.84,
         "top_investment_group": "flood",
         "by_group": {
           "winter": {
-            "eai": 0.0,
-            "ips": 0.0,
-            "annual_probability": 0.0,
-            "return_period_years": null,
+            "eai": 0.13,
+            "ips": 0.04,
+            "annual_probability": 0.07,
+            "return_period_years": 15.0,
             "severe_return_period_years": null,
             "eai_last_10y": 0.0,
-            "trend_ratio": null,
-            "share_of_total": 0.0,
-            "eai_after_fix": 0.0,
-            "events_30y": 0,
+            "trend_ratio": 0.0,
+            "share_of_total": 0.01,
+            "eai_after_fix": 0.09,
+            "events_30y": 2,
             "severe_events_30y": 0,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
@@ -1150,17 +1150,17 @@
             "low_confidence": true
           },
           "tropical_cyclone": {
-            "eai": 5.1,
-            "ips": 0.34,
+            "eai": 5.27,
+            "ips": 0.35,
             "annual_probability": 0.53,
             "return_period_years": 1.88,
-            "severe_return_period_years": 5.0,
-            "eai_last_10y": 2.3,
-            "trend_ratio": 0.45,
+            "severe_return_period_years": 4.29,
+            "eai_last_10y": 2.8,
+            "trend_ratio": 0.53,
             "share_of_total": 0.21,
-            "eai_after_fix": 3.57,
+            "eai_after_fix": 3.69,
             "events_30y": 26,
-            "severe_events_30y": 10,
+            "severe_events_30y": 11,
             "fix": "Wind-rated roof and doors, shutters, backup generator",
             "avoidable_share": 0.3,
             "cost_tier": 3,
@@ -1168,17 +1168,17 @@
             "low_confidence": false
           },
           "flood": {
-            "eai": 14.97,
-            "ips": 3.74,
+            "eai": 15.37,
+            "ips": 3.84,
             "annual_probability": 0.83,
             "return_period_years": 1.2,
             "severe_return_period_years": 2.14,
-            "eai_last_10y": 32.1,
-            "trend_ratio": 2.14,
+            "eai_last_10y": 33.3,
+            "trend_ratio": 2.17,
             "share_of_total": 0.62,
-            "eai_after_fix": 7.48,
+            "eai_after_fix": 7.68,
             "events_30y": 116,
-            "severe_events_30y": 34,
+            "severe_events_30y": 37,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -1230,8 +1230,8 @@
           "miami-flood-2015-09-24",
           "miami-flood-2023-09-27"
         ],
-        "risk_text": "Miami is expected to be closed by weather about 24.3 days a year (based on 1996-2025). The main driver is flood (62% of the total, 15.0 days a year): 116 events in 30 years, 34 of them severe, in 83% of years, about 1 in 1.2 years. In 2016-2025 it was higher than the 30-year average (2.1x). Second: tropical cyclone (21%, 5.1 days a year). Worst event: flood (coastal) starting 2016-10-12, 14 closure days (Coastal Flood event recorded in Coastal Miami-Dade County).",
-        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 3.74). It could avoid about 7.5 of 15.0 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Miami is expected to be closed by weather about 25.0 days a year (based on 1996-2025). The main driver is flood (62% of the total, 15.4 days a year): 116 events in 30 years, 37 of them severe, in 83% of years, about 1 in 1.2 years. In 2016-2025 it was higher than the 30-year average (2.2x). Second: tropical cyclone (21%, 5.3 days a year). Worst event: flood (coastal) starting 2016-10-12, 14 closure days (Coastal Flood event recorded in Coastal Miami-Dade County). Low confidence (fewer than 3 events in 30 years): winter.",
+        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 3.84). It could avoid about 7.7 of 15.4 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -1263,27 +1263,27 @@
         "name_pattern": "SHELBY"
       },
       "scores": {
-        "eai_total": 14.33,
+        "eai_total": 17.37,
         "ips_max": 3.18,
         "top_investment_group": "severe_storms",
         "by_group": {
           "winter": {
-            "eai": 0.3,
-            "ips": 0.14,
-            "annual_probability": 0.07,
-            "return_period_years": 15.0,
+            "eai": 2.93,
+            "ips": 1.32,
+            "annual_probability": 0.63,
+            "return_period_years": 1.58,
             "severe_return_period_years": 15.0,
-            "eai_last_10y": 0.9,
-            "trend_ratio": 3.0,
-            "share_of_total": 0.02,
-            "eai_after_fix": 0.21,
-            "events_30y": 2,
+            "eai_last_10y": 3.7,
+            "trend_ratio": 1.26,
+            "share_of_total": 0.17,
+            "eai_after_fix": 2.05,
+            "events_30y": 31,
             "severe_events_30y": 2,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
             "time_tier": 1,
-            "low_confidence": true
+            "low_confidence": false
           },
           "tropical_cyclone": {
             "eai": 0.13,
@@ -1304,17 +1304,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 7.83,
-            "ips": 2.94,
+            "eai": 8.23,
+            "ips": 3.09,
             "annual_probability": 0.93,
             "return_period_years": 1.07,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 6.9,
-            "trend_ratio": 0.88,
-            "share_of_total": 0.55,
-            "eai_after_fix": 3.92,
+            "severe_return_period_years": 6.0,
+            "eai_last_10y": 7.3,
+            "trend_ratio": 0.89,
+            "share_of_total": 0.47,
+            "eai_after_fix": 4.12,
             "events_30y": 103,
-            "severe_events_30y": 2,
+            "severe_events_30y": 5,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -1329,7 +1329,7 @@
             "severe_return_period_years": 3.0,
             "eai_last_10y": 7.6,
             "trend_ratio": 1.25,
-            "share_of_total": 0.42,
+            "share_of_total": 0.35,
             "eai_after_fix": 1.82,
             "events_30y": 128,
             "severe_events_30y": 15,
@@ -1363,10 +1363,10 @@
         "top_risk_group": "flood",
         "top_event_ids": [
           "memphis-flood-2011-04-26",
-          "memphis-flood-2001-08-12",
-          "memphis-flood-2005-07-15"
+          "memphis-flood-2005-07-15",
+          "memphis-flood-2025-04-02"
         ],
-        "risk_text": "Memphis is expected to be closed by weather about 14.3 days a year (based on 1996-2025). The main driver is flood (55% of the total, 7.8 days a year): 103 events in 30 years, 2 of them severe, in 93% of years, about 1 in 1.1 years. In 2016-2025 it was lower than the 30-year average (0.9x). Second: severe storms (42%, 6.1 days a year). Worst event: flood (river) starting 2011-04-26, 8 closure days (Flood event 9.2 mi from the hub). Low confidence (fewer than 3 events in 30 years): winter, tropical cyclone.",
+        "risk_text": "Memphis is expected to be closed by weather about 17.4 days a year (based on 1996-2025). The main driver is flood (47% of the total, 8.2 days a year): 103 events in 30 years, 5 of them severe, in 93% of years, about 1 in 1.1 years. In 2016-2025 it was lower than the 30-year average (0.9x). Second: severe storms (35%, 6.1 days a year). Worst event: flood (river) starting 2011-04-26, 12 closure days (Flood event 9.2 mi from the hub). Low confidence (fewer than 3 events in 30 years): tropical cyclone.",
         "investment_text": "Best investment: roof and door hardening, backup generator against severe storms (IPS 3.18). It could avoid about 4.2 of 6.1 closure days a year (70% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
@@ -1398,27 +1398,27 @@
         "name_pattern": "HARRIS"
       },
       "scores": {
-        "eai_total": 16.2,
-        "ips_max": 2.23,
+        "eai_total": 17.3,
+        "ips_max": 2.37,
         "top_investment_group": "flood",
         "by_group": {
           "winter": {
-            "eai": 0.33,
-            "ips": 0.1,
-            "annual_probability": 0.07,
-            "return_period_years": 15.0,
+            "eai": 0.9,
+            "ips": 0.27,
+            "annual_probability": 0.2,
+            "return_period_years": 5.0,
             "severe_return_period_years": 15.0,
-            "eai_last_10y": 0.0,
-            "trend_ratio": 0.0,
-            "share_of_total": 0.02,
-            "eai_after_fix": 0.23,
-            "events_30y": 2,
+            "eai_last_10y": 1.1,
+            "trend_ratio": 1.22,
+            "share_of_total": 0.05,
+            "eai_after_fix": 0.63,
+            "events_30y": 8,
             "severe_events_30y": 2,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
             "time_tier": 1,
-            "low_confidence": true
+            "low_confidence": false
           },
           "tropical_cyclone": {
             "eai": 2.4,
@@ -1428,7 +1428,7 @@
             "severe_return_period_years": 10.0,
             "eai_last_10y": 1.5,
             "trend_ratio": 0.62,
-            "share_of_total": 0.15,
+            "share_of_total": 0.14,
             "eai_after_fix": 1.68,
             "events_30y": 11,
             "severe_events_30y": 3,
@@ -1439,17 +1439,17 @@
             "low_confidence": false
           },
           "flood": {
-            "eai": 8.93,
-            "ips": 2.23,
+            "eai": 9.47,
+            "ips": 2.37,
             "annual_probability": 0.97,
             "return_period_years": 1.03,
-            "severe_return_period_years": 5.0,
-            "eai_last_10y": 8.1,
-            "trend_ratio": 0.91,
+            "severe_return_period_years": 3.33,
+            "eai_last_10y": 8.9,
+            "trend_ratio": 0.94,
             "share_of_total": 0.55,
-            "eai_after_fix": 4.47,
+            "eai_after_fix": 4.73,
             "events_30y": 102,
-            "severe_events_30y": 7,
+            "severe_events_30y": 11,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -1464,7 +1464,7 @@
             "severe_return_period_years": 5.0,
             "eai_last_10y": 4.9,
             "trend_ratio": 1.08,
-            "share_of_total": 0.28,
+            "share_of_total": 0.26,
             "eai_after_fix": 1.36,
             "events_30y": 97,
             "severe_events_30y": 11,
@@ -1497,12 +1497,12 @@
       "justification": {
         "top_risk_group": "flood",
         "top_event_ids": [
+          "houston-flood-2001-06-05",
           "houston-tropical_cyclone-2003-07-14",
-          "houston-tropical_cyclone-2008-09-12",
-          "houston-tropical_cyclone-2005-09-23"
+          "houston-tropical_cyclone-2008-09-12"
         ],
-        "risk_text": "Houston is expected to be closed by weather about 16.2 days a year (based on 1996-2025). The main driver is flood (55% of the total, 8.9 days a year): 102 events in 30 years, 7 of them severe, in 97% of years, about 1 in 1.0 years. In 2016-2025 it was about the same as the 30-year average (0.9x). Second: severe storms (28%, 4.5 days a year). Worst event: tropical cyclone (hurricane) starting 2003-07-14, 10 closure days (Hurricane (Typhoon) event recorded in Harris). Low confidence (fewer than 3 events in 30 years): winter.",
-        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 2.23). It could avoid about 4.5 of 8.9 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Houston is expected to be closed by weather about 17.3 days a year (based on 1996-2025). The main driver is flood (55% of the total, 9.5 days a year): 102 events in 30 years, 11 of them severe, in 97% of years, about 1 in 1.0 years. In 2016-2025 it was about the same as the 30-year average (0.9x). Second: severe storms (26%, 4.5 days a year). Worst event: flood (flash) starting 2001-06-05, 10 closure days (Flash Flood event recorded in Harris).",
+        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 2.37). It could avoid about 4.7 of 9.5 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -1534,21 +1534,21 @@
         "name_pattern": "DALLAS"
       },
       "scores": {
-        "eai_total": 14.2,
-        "ips_max": 3.33,
+        "eai_total": 16.87,
+        "ips_max": 3.53,
         "top_investment_group": "flood",
         "by_group": {
           "winter": {
-            "eai": 1.03,
-            "ips": 0.46,
-            "annual_probability": 0.2,
-            "return_period_years": 5.0,
+            "eai": 3.17,
+            "ips": 1.42,
+            "annual_probability": 0.63,
+            "return_period_years": 1.58,
             "severe_return_period_years": 5.0,
-            "eai_last_10y": 0.5,
-            "trend_ratio": 0.48,
-            "share_of_total": 0.07,
-            "eai_after_fix": 0.72,
-            "events_30y": 6,
+            "eai_last_10y": 3.1,
+            "trend_ratio": 0.98,
+            "share_of_total": 0.19,
+            "eai_after_fix": 2.22,
+            "events_30y": 25,
             "severe_events_30y": 6,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
@@ -1575,17 +1575,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 8.87,
-            "ips": 3.33,
+            "eai": 9.4,
+            "ips": 3.53,
             "annual_probability": 0.93,
             "return_period_years": 1.07,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 8.9,
-            "trend_ratio": 1.0,
-            "share_of_total": 0.62,
-            "eai_after_fix": 4.43,
+            "severe_return_period_years": 5.0,
+            "eai_last_10y": 9.3,
+            "trend_ratio": 0.99,
+            "share_of_total": 0.56,
+            "eai_after_fix": 4.7,
             "events_30y": 115,
-            "severe_events_30y": 2,
+            "severe_events_30y": 6,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -1600,7 +1600,7 @@
             "severe_return_period_years": 2.5,
             "eai_last_10y": 4.2,
             "trend_ratio": 0.98,
-            "share_of_total": 0.3,
+            "share_of_total": 0.25,
             "eai_after_fix": 1.29,
             "events_30y": 87,
             "severe_events_30y": 13,
@@ -1633,12 +1633,12 @@
       "justification": {
         "top_risk_group": "flood",
         "top_event_ids": [
-          "dallas-flood-2004-07-28",
-          "dallas-winter-1998-12-22",
-          "dallas-flood-1999-06-08"
+          "dallas-flood-1999-06-08",
+          "dallas-flood-2005-08-14",
+          "dallas-flood-2024-05-30"
         ],
-        "risk_text": "Dallas is expected to be closed by weather about 14.2 days a year (based on 1996-2025). The main driver is flood (62% of the total, 8.9 days a year): 115 events in 30 years, 2 of them severe, in 93% of years, about 1 in 1.1 years. In 2016-2025 it was about the same as the 30-year average (1.0x). Second: severe storms (30%, 4.3 days a year). Worst event: flood (flash) starting 2004-07-28, 7 closure days (Flash Flood event recorded in Dallas).",
-        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 3.33). It could avoid about 4.4 of 8.9 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Dallas is expected to be closed by weather about 16.9 days a year (based on 1996-2025). The main driver is flood (56% of the total, 9.4 days a year): 115 events in 30 years, 6 of them severe, in 93% of years, about 1 in 1.1 years. In 2016-2025 it was about the same as the 30-year average (1.0x). Second: severe storms (25%, 4.3 days a year). Worst event: flood (flash) starting 1999-06-08, 10 closure days (Flash Flood event recorded in Dallas).",
+        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 3.53). It could avoid about 4.7 of 9.4 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 3 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -1669,22 +1669,22 @@
         "name_pattern": "DENVER"
       },
       "scores": {
-        "eai_total": 10.8,
-        "ips_max": 1.64,
+        "eai_total": 16.8,
+        "ips_max": 3.44,
         "top_investment_group": "winter",
         "by_group": {
           "winter": {
-            "eai": 5.47,
-            "ips": 1.64,
-            "annual_probability": 0.93,
-            "return_period_years": 1.07,
-            "severe_return_period_years": 15.0,
-            "eai_last_10y": 3.8,
-            "trend_ratio": 0.7,
-            "share_of_total": 0.51,
-            "eai_after_fix": 3.83,
-            "events_30y": 58,
-            "severe_events_30y": 2,
+            "eai": 11.47,
+            "ips": 3.44,
+            "annual_probability": 1.0,
+            "return_period_years": 1.0,
+            "severe_return_period_years": 3.0,
+            "eai_last_10y": 9.3,
+            "trend_ratio": 0.81,
+            "share_of_total": 0.68,
+            "eai_after_fix": 8.03,
+            "events_30y": 109,
+            "severe_events_30y": 10,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
@@ -1717,7 +1717,7 @@
             "severe_return_period_years": 10.0,
             "eai_last_10y": 1.8,
             "trend_ratio": 0.71,
-            "share_of_total": 0.23,
+            "share_of_total": 0.15,
             "eai_after_fix": 1.27,
             "events_30y": 30,
             "severe_events_30y": 3,
@@ -1735,7 +1735,7 @@
             "severe_return_period_years": 5.0,
             "eai_last_10y": 3.5,
             "trend_ratio": 1.25,
-            "share_of_total": 0.26,
+            "share_of_total": 0.17,
             "eai_after_fix": 0.84,
             "events_30y": 58,
             "severe_events_30y": 6,
@@ -1772,8 +1772,8 @@
           "denver-winter-2015-12-27",
           "denver-flood-1999-08-10"
         ],
-        "risk_text": "Denver is expected to be closed by weather about 10.8 days a year (based on 1996-2025). The main driver is winter (51% of the total, 5.5 days a year): 58 events in 30 years, 2 of them severe, in 93% of years, about 1 in 1.1 years. In 2016-2025 it was lower than the 30-year average (0.7x). Second: severe storms (26%, 2.8 days a year). Worst event: flood (river) starting 2013-09-12, 9 closure days (Flood event 5.9 mi from the hub).",
-        "investment_text": "Best investment: backup generator, roof snow-load reinforcement, snow and ice removal contract against winter (IPS 1.64). It could avoid about 1.6 of 5.5 closure days a year (30% avoidable share). Cost tier 2 ($100k-$1M), time tier 1 (under 3 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Denver is expected to be closed by weather about 16.8 days a year (based on 1996-2025). The main driver is winter (68% of the total, 11.5 days a year): 109 events in 30 years, 10 of them severe, in 100% of years, about 1 in 1.0 years. In 2016-2025 it was lower than the 30-year average (0.8x). Second: severe storms (17%, 2.8 days a year). Worst event: flood (river) starting 2013-09-12, 9 closure days (Flood event 5.9 mi from the hub).",
+        "investment_text": "Best investment: backup generator, roof snow-load reinforcement, snow and ice removal contract against winter (IPS 3.44). It could avoid about 3.4 of 11.5 closure days a year (30% avoidable share). Cost tier 2 ($100k-$1M), time tier 1 (under 3 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
     {
@@ -1804,21 +1804,21 @@
         "name_pattern": "PHOENIX|MARICOPA"
       },
       "scores": {
-        "eai_total": 16.4,
+        "eai_total": 17.27,
         "ips_max": 3.09,
         "top_investment_group": "extreme_heat",
         "by_group": {
           "winter": {
-            "eai": 0.0,
-            "ips": 0.0,
-            "annual_probability": 0.0,
-            "return_period_years": null,
+            "eai": 0.07,
+            "ips": 0.02,
+            "annual_probability": 0.03,
+            "return_period_years": 30.0,
             "severe_return_period_years": null,
             "eai_last_10y": 0.0,
-            "trend_ratio": null,
+            "trend_ratio": 0.0,
             "share_of_total": 0.0,
-            "eai_after_fix": 0.0,
-            "events_30y": 0,
+            "eai_after_fix": 0.05,
+            "events_30y": 1,
             "severe_events_30y": 0,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
@@ -1845,17 +1845,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 6.97,
-            "ips": 1.74,
+            "eai": 7.77,
+            "ips": 1.94,
             "annual_probability": 0.8,
             "return_period_years": 1.25,
-            "severe_return_period_years": 7.5,
-            "eai_last_10y": 6.8,
-            "trend_ratio": 0.98,
-            "share_of_total": 0.42,
-            "eai_after_fix": 3.48,
+            "severe_return_period_years": 3.75,
+            "eai_last_10y": 8.4,
+            "trend_ratio": 1.08,
+            "share_of_total": 0.45,
+            "eai_after_fix": 3.88,
             "events_30y": 76,
-            "severe_events_30y": 5,
+            "severe_events_30y": 11,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -1870,7 +1870,7 @@
             "severe_return_period_years": 1.67,
             "eai_last_10y": 7.3,
             "trend_ratio": 0.97,
-            "share_of_total": 0.46,
+            "share_of_total": 0.43,
             "eai_after_fix": 2.25,
             "events_30y": 119,
             "severe_events_30y": 27,
@@ -1888,7 +1888,7 @@
             "severe_return_period_years": 7.5,
             "eai_last_10y": 4.2,
             "trend_ratio": 2.17,
-            "share_of_total": 0.12,
+            "share_of_total": 0.11,
             "eai_after_fix": 0.39,
             "events_30y": 34,
             "severe_events_30y": 4,
@@ -1901,13 +1901,13 @@
         }
       },
       "justification": {
-        "top_risk_group": "severe_storms",
+        "top_risk_group": "flood",
         "top_event_ids": [
           "phoenix-flood-2023-03-04",
           "phoenix-flood-2023-04-01",
-          "phoenix-flood-2000-10-21"
+          "phoenix-flood-2018-08-08"
         ],
-        "risk_text": "Phoenix is expected to be closed by weather about 16.4 days a year (based on 1996-2025). The main driver is severe storms (46% of the total, 7.5 days a year): 119 events in 30 years, 27 of them severe, in 100% of years, about 1 in 1.0 years. In 2016-2025 it was about the same as the 30-year average (1.0x). Second: flood (42%, 7.0 days a year). Worst event: flood (river) starting 2023-03-04, 8 closure days (Flood event 8.1 mi from the hub).",
+        "risk_text": "Phoenix is expected to be closed by weather about 17.3 days a year (based on 1996-2025). The main driver is flood (45% of the total, 7.8 days a year): 76 events in 30 years, 11 of them severe, in 80% of years, about 1 in 1.2 years. In 2016-2025 it was about the same as the 30-year average (1.1x). Second: severe storms (43%, 7.5 days a year). Worst event: flood (river) starting 2023-03-04, 12 closure days (Flood event 8.1 mi from the hub). Low confidence (fewer than 3 events in 30 years): winter.",
         "investment_text": "Best investment: backup generator, cooling for staff against extreme heat (IPS 3.09). It could avoid about 1.5 of 1.9 closure days a year (80% avoidable share). Cost tier 1 (under $100k), time tier 1 (under 3 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     },
@@ -1939,27 +1939,27 @@
         "name_pattern": "LOS ANGELES"
       },
       "scores": {
-        "eai_total": 4.13,
-        "ips_max": 0.95,
+        "eai_total": 4.83,
+        "ips_max": 1.05,
         "top_investment_group": "flood",
         "by_group": {
           "winter": {
-            "eai": 0.0,
-            "ips": 0.0,
-            "annual_probability": 0.0,
-            "return_period_years": null,
+            "eai": 0.3,
+            "ips": 0.09,
+            "annual_probability": 0.07,
+            "return_period_years": 15.0,
             "severe_return_period_years": null,
             "eai_last_10y": 0.0,
-            "trend_ratio": null,
-            "share_of_total": 0.0,
-            "eai_after_fix": 0.0,
-            "events_30y": 0,
+            "trend_ratio": 0.0,
+            "share_of_total": 0.06,
+            "eai_after_fix": 0.21,
+            "events_30y": 3,
             "severe_events_30y": 0,
             "fix": "Backup generator, roof snow-load reinforcement, snow and ice removal contract",
             "avoidable_share": 0.3,
             "cost_tier": 2,
             "time_tier": 1,
-            "low_confidence": true
+            "low_confidence": false
           },
           "tropical_cyclone": {
             "eai": 0.1,
@@ -1980,17 +1980,17 @@
             "low_confidence": true
           },
           "flood": {
-            "eai": 3.8,
-            "ips": 0.95,
+            "eai": 4.2,
+            "ips": 1.05,
             "annual_probability": 0.53,
             "return_period_years": 1.88,
-            "severe_return_period_years": 15.0,
+            "severe_return_period_years": 6.0,
             "eai_last_10y": 2.2,
-            "trend_ratio": 0.58,
-            "share_of_total": 0.92,
-            "eai_after_fix": 1.9,
+            "trend_ratio": 0.52,
+            "share_of_total": 0.87,
+            "eai_after_fix": 2.1,
             "events_30y": 44,
-            "severe_events_30y": 2,
+            "severe_events_30y": 5,
             "fix": "Flood barriers, raised electrical and equipment, drainage",
             "avoidable_share": 0.5,
             "cost_tier": 2,
@@ -2005,7 +2005,7 @@
             "severe_return_period_years": null,
             "eai_last_10y": 0.2,
             "trend_ratio": 0.86,
-            "share_of_total": 0.06,
+            "share_of_total": 0.05,
             "eai_after_fix": 0.07,
             "events_30y": 7,
             "severe_events_30y": 0,
@@ -2038,12 +2038,12 @@
       "justification": {
         "top_risk_group": "flood",
         "top_event_ids": [
-          "los_angeles-flood-1997-01-01",
-          "los_angeles-flood-2005-12-21",
-          "los_angeles-flood-2000-02-20"
+          "los_angeles-flood-2000-02-20",
+          "los_angeles-flood-1998-02-06",
+          "los_angeles-flood-1999-07-11"
         ],
-        "risk_text": "Los Angeles is expected to be closed by weather about 4.1 days a year (based on 1996-2025). The main driver is flood (92% of the total, 3.8 days a year): 44 events in 30 years, 2 of them severe, in 53% of years, about 1 in 1.9 years. In 2016-2025 it was lower than the 30-year average (0.6x). Second: severe storms (6%, 0.2 days a year). Worst event: flood (coastal) starting 1997-01-01, 6 closure days (Storm Surge/Tide event recorded in Los Angeles). Low confidence (fewer than 3 events in 30 years): tropical cyclone.",
-        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 0.95). It could avoid about 1.9 of 3.8 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
+        "risk_text": "Los Angeles is expected to be closed by weather about 4.8 days a year (based on 1996-2025). The main driver is flood (87% of the total, 4.2 days a year): 44 events in 30 years, 5 of them severe, in 53% of years, about 1 in 1.9 years. In 2016-2025 it was lower than the 30-year average (0.5x). Second: winter (6%, 0.3 days a year). Worst event: flood (river) starting 2000-02-20, 9 closure days (Flood event recorded in Los Angeles). Low confidence (fewer than 3 events in 30 years): tropical cyclone.",
+        "investment_text": "Best investment: flood barriers, raised electrical and equipment, drainage against flood (IPS 1.05). It could avoid about 2.1 of 4.2 closure days a year (50% avoidable share). Cost tier 2 ($100k-$1M), time tier 2 (3-12 months). Hub importance 2 of 3. Avoidable shares and tiers are starting assumptions."
       }
     }
   ],

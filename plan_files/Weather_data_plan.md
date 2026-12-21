@@ -92,7 +92,7 @@ Besides the fields above, every event should have, where available:
 - **Short description**: lets the agent cite real events when explaining a ranking (e.g. "the Feb 2021 freeze in Dallas")
 
 ### Matching events to a hub
-- An event belongs to a hub if it is within **10 mi** of the hub's coordinates (flood, flash flood, hail, thunderstorm wind, tornado records, which have coordinates), or is recorded in the hub's **forecast zone** (ice storm, tropical, coastal flood / storm surge records, which have no coordinates)
+- An event belongs to a hub if it is within **10 mi** of the hub's coordinates (flood, flash flood, hail, thunderstorm wind, tornado records, which have coordinates), or is recorded in the hub's **forecast zone** (ice storm, winter storm, blizzard, extreme cold, tropical, coastal flood / storm surge records, which have no coordinates)
 - Why distance and not county: a county can be far larger than the hub's surroundings. With county matching, Maricopa County (Phoenix, ~9,200 sq mi) gave 580 flash flood records and all hubs got 12–54 closure days a year (changed 2026-12-21)
 - County-based events: Flash Flood, Flood, Tornado, Hail, Thunderstorm Wind. Zone-based events: Ice Storm, Winter Storm, Heavy Snow, Blizzard, Extreme Cold/Wind Chill, Heat / Excessive Heat, Hurricane, Tropical Storm, Coastal Flood, Storm Surge/Tide
 - `hubs.json` holds each hub's `state_fips`, `county_fips`, `forecast_zone` and `nws_office` for this matching
@@ -104,7 +104,7 @@ Besides the fields above, every event should have, where available:
 
 | # | Hazard group | Includes | How it closes the hub | Absolute disruption threshold (starting assumption) |
 |---|---|---|---|---|
-| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow ≥ 4" with gusts ≥ 45 mph (blizzard; changed from "any snow with gusts ≥ 35 mph", which the model data met too often), or an Ice Storm event recorded in the hub's forecast zone (stands in for ice ≥ 0.25"), or min temperature ≤ −10°F |
+| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow ≥ 4" with gusts ≥ 45 mph (blizzard; changed from "any snow with gusts ≥ 35 mph", which the model data met too often), or an Ice Storm event recorded in the hub's forecast zone (stands in for ice ≥ 0.25"), or a Blizzard, Winter Storm or Extreme Cold/Wind Chill record in the hub's forecast zone (added 2026-12-21: the model data misses events like Winter Storm Uri), or min temperature ≤ −10°F |
 | 2 | Tropical cyclone | Hurricane, tropical storm | Damage, power, evacuation | A Hurricane or Tropical Storm event (winds ≥ 39 mph) recorded in the hub's forecast zone |
 | 3 | Flood | One hazard with a flood type field: flash / river / coastal (incl. storm surge) | Access, water inside, evacuation (coastal) | Daily precipitation ≥ 3", or a flash / river flood record within 10 mi of the hub, or a coastal flood record in the hub's forecast zone |
 | 4 | Severe storms | Tornado, hail, thunderstorm wind / derecho | Damage, power | Wind gust ≥ 58 mph, or hail ≥ 2", or a tornado (EF1+) within 10 mi |
@@ -127,7 +127,7 @@ Out of scope for the MVP: wildfire, earthquake (not weather).
 | # | Data kind | Source | Access | Key fields |
 |---|---|---|---|---|
 | 1 | Daily weather | **Open-Meteo Historical Weather API** | REST / JSON, no key. `https://archive-api.open-meteo.com/v1/archive` | Daily: `temperature_2m_max`, `temperature_2m_min`, `apparent_temperature_max` (heat index), `precipitation_sum`, `snowfall_sum`, `wind_gusts_10m_max`. Units: `temperature_unit=fahrenheit`, `wind_speed_unit=mph`, `precipitation_unit=inch` |
-| 2 | Ice / freezing rain | **NOAA Storm Events Database** | Yearly CSV files (gz) | `event_type = Ice Storm` (zone-based). Ice amount only in `event_narrative` |
+| 2 | Ice / freezing rain | **NOAA Storm Events Database** | Yearly CSV files (gz) | `event_type = Ice Storm` (zone-based). Ice amount only in `event_narrative`. Also `Blizzard`, `Winter Storm`, `Extreme Cold/Wind Chill` (zone-based) as winter triggers |
 | 3 | Hurricanes / tropical storms | **NOAA Storm Events Database** | Yearly CSV files (gz) | `event_type = Hurricane (Typhoon)`, `Tropical Storm`, `Tropical Depression` (zone-based) |
 | 4 | Flood events with type | **NOAA Storm Events Database** | Yearly CSV files (gz) | `Flash Flood` → flash, `Flood` → river (also includes slow urban floods), `Coastal Flood` / `Storm Surge/Tide` → coastal. `flood_cause` gives the cause |
 | 5 | Tornado and hail | **NOAA Storm Events Database** | Yearly CSV files (gz) | Tornado: `tor_f_scale` (EF0–EF5), `begin_lat/lon`, `end_lat/lon`, `tor_length`, `tor_width`. Hail: `magnitude` = hail size (in). Thunderstorm Wind: `magnitude` = gust in knots (× 1.15 for mph) |
@@ -192,9 +192,9 @@ Both factors use the hazard rates (EAI is part of IPS). All scoring is determini
 
 | Hazard group | Severe if | Moderate otherwise | Recovery days R (Moderate / Severe) |
 |---|---|---|---|
-| Winter | Snowfall ≥ 12" in the event, or blizzard, or an Ice Storm event | Any other winter disruption day | 1 / 3 |
-| Tropical cyclone | Hurricane event | Tropical Storm event | 2 / 7 |
-| Flood | Coastal flood event, or event damage ≥ $1M (a river / areal `Flood` record alone is Moderate: NOAA uses it for many small floods) | Any other flood | 1 / 5 |
+| Winter | Snowfall ≥ 12" in the event, or blizzard (model data or a Blizzard record), or an Ice Storm event | Any other winter disruption day (incl. Winter Storm and Extreme Cold records) | 1 / 3 |
+| Tropical cyclone | Hurricane event, or model gust ≥ 74 mph (hurricane force) during the event (NOAA often records a hurricane as a Tropical Storm away from landfall, e.g. Irma 2017 in Miami-Dade) | Any other Tropical Storm event | 2 / 7 |
+| Flood | Coastal flood event, or event damage ≥ $1M, or 3+ disruption days (e.g. Harvey, Allison) (a short river / areal `Flood` record alone is Moderate: NOAA uses it for many small floods) | Any other flood | 1 / 5 |
 | Severe storms | Tornado EF2+, or wind gust ≥ 75 mph | Any other severe storm disruption day | 0 / 3 |
 | Extreme heat | 3 or more consecutive days | 1–2 days | 0 / 1 |
 
@@ -237,6 +237,41 @@ Both factors use the hazard rates (EAI is part of IPS). All scoring is determini
 
 ### Points to check after the first run
 - Checked on 2026-12-21 with `scripts/check_sources.py` (1996–2025 Open-Meteo data): the earlier rules counted too many days. "Min temperature ≤ 0°F" gave Minneapolis 24.5 days a year and Denver 11.7, and "max temperature ≥ 110°F" gave Phoenix 16.7 days a year (its normal summer). Changed to min ≤ −10°F and max ≥ 115°F. Re-check the days per year for every hub after the first full run
+
+### Database check results (2026-12-21)
+Run with `scripts/check_database.py` after `scripts/build_database.py` (10-mi matching, flood and blizzard changes).
+- **Totals: all checks pass.**
+  - All 3,244 events follow the duration / recovery / closure rules.
+  - All 75 hub × group scores (EAI, probability, return period, IPS, EAI after fix, shares) equal the values recomputed from `events.json`.
+  - `hazard_years.json` matches the events for all 2,250 hub × group × year rows.
+  - `weather_monthly.json` matches the raw daily weather for all 5,400 hub-months.
+  - Every raw weather day over a threshold (776 days) and every qualifying Storm Events record (5,872) is inside an event of its group.
+  - Tropical Depression records are fetched but are not a trigger (by design).
+- **Known storms: 32 of 44 found with the expected severity, 5 found but Moderate, 6 missed, 1 known source gap (Beryl).**
+  - **Missed, Storm Events winter types not used:** Winter Storm Uri, Feb 2021 (Houston, Dallas). The model data shows Dallas at min −2°F and 1.5" of snow, under the thresholds. Winter uses only `Ice Storm` records, so `Winter Storm` / `Extreme Cold` records are not fetched.
+  - **Missed, flooding more than 10 mi from the city-center point or not in the model data:**
+    - Houston Tax Day 2016 and Memorial Day 2015 floods: model precipitation < 1" against 10"+ observed.
+    - Chicago April 2013 flood: model 1.9", 5"+ observed at O'Hare.
+  - **Missed by threshold design:** Atlanta Snow Jam 2014 (2–3" of snow).
+  - **Found, but Moderate:**
+    - Harvey, Allison and Imelda floods in Houston: flash floods with no recorded damage ≥ $1M within 10 mi.
+    - Hurricane Irma in Miami: recorded as Tropical Storm for Miami-Dade, though the model gust was 113 mph.
+    - Minneapolis Dec 2010 blizzard: model snow 7.6" against 17" observed.
+- Decided and applied the same day: flood Severe at 3+ disruption days; tropical cyclone Severe at model gust ≥ 74 mph; Storm Events `Winter Storm` / `Blizzard` / `Extreme Cold/Wind Chill` zone records added as winter triggers. Results after the rebuild: see "Re-check after the rule changes" below
+
+### Re-check after the rule changes (2026-12-21)
+- Storm Events re-fetched with the winter types: 9,550 records matched (+500 winter records). Database rebuilt: 3,579 events.
+- **Totals: all checks pass** (same checks as above; 6,372 qualifying Storm Events records, all inside an event).
+- **Known storms: 37 of 44 OK, 3 found but Moderate, 3 missed, 1 known gap (Beryl).**
+  - Now OK: Harvey, Allison and Imelda floods (Severe by duration); Hurricane Irma in Miami (Severe by model gust 113 mph); Atlanta Snow Jam 2014 (Winter Storm record).
+  - Found, but Moderate:
+    - Winter Storm Uri in Houston and Dallas: found as Winter Storm events, but the winter Severe rule (snow ≥ 12", blizzard, ice storm) does not cover multi-day cold storms.
+    - Minneapolis Dec 2010 blizzard: model snow 7.6" against 17" observed, and the record is a Winter Storm, not a Blizzard.
+  - Still missed (stated limits): Houston Tax Day 2016 and Memorial Day 2015 floods and the Chicago April 2013 flood. They were more than 10 mi from the city-center point, and the model rain is far below the observed rain.
+- **Effect on the scores:**
+  - Hub EAI is now 4.8 to 30.5 closure days a year.
+  - Winter rose the most: Minneapolis 13.8 → 20.7, Denver 5.5 → 11.5, Chicago 2.7 → 7.0.
+  - Events that come only from Winter Storm / Extreme Cold zone records add 6.1 days a year in Minneapolis, 4.5 in Denver and 2.9 in Chicago. These records cover the whole forecast zone and include storms that did not close roads at the hub.
 
 
 # Database

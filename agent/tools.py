@@ -22,11 +22,13 @@ RANK_FIELDS = ["eai", "ips", "annual_probability", "severe_return_period_years",
                "share_of_total", "eai_after_fix"]
 GROUP_ONLY_FIELDS = set(RANK_FIELDS) - {"eai", "ips"}
 EVENT_SORT = ["closure_days", "damage_usd", "duration_days", "start"]
-EVENT_TYPES = ["snow", "blizzard", "cold", "ice", "hurricane", "tropical_storm", "flash", "river", "coastal",
+EVENT_TYPES = ["snow", "blizzard", "winter_storm", "cold", "ice", "hurricane", "tropical_storm", "flash", "river", "coastal",
                "heavy_rain", "tornado", "hail", "wind", "heat"]
 LIVE_VARIABLES = {"temperature_2m_max": "°F", "temperature_2m_min": "°F", "apparent_temperature_max": "°F",
                   "precipitation_sum": "inch", "snowfall_sum": "inch", "wind_gusts_10m_max": "mph"}
 OPERATORS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b}
+SEASONS = {"winter (Dec-Feb)": [12, 1, 2], "spring (Mar-May)": [3, 4, 5], "summer (Jun-Aug)": [6, 7, 8],
+           "fall (Sep-Nov)": [9, 10, 11]}
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 FIRST_YEAR = 1996
 OPEN_METEO_DELAY_DAYS = 5
@@ -106,7 +108,6 @@ def _check_month(m, name):
 def find_hubs(name=None, region=None):
     hubs = list(hubs_by_id().values())
     if region:
-        _check_group(None)
         if region not in REGIONS:
             raise ToolError(f"Unknown region {region!r}. Valid regions: {REGIONS}")
         hubs = [h for h in hubs if h["region"] == region]
@@ -187,7 +188,8 @@ def get_hub_risk(hub_ids, groups=None):
     out = []
     for h in _select_hubs(hub_ids_=hub_ids):
         s = h["scores"]
-        by_group = {g: v for g, v in s["by_group"].items() if not groups or g in groups}
+        by_group = {g: {**v, "closure_days_avoided_per_year": _round(v["eai"] - v["eai_after_fix"])}
+                    for g, v in s["by_group"].items() if not groups or g in groups}
         out.append({"hub_id": h["id"], "city": h["city"], "state": h["state"], "region": h["region"],
                      "importance": h["importance"], "eai_total": s["eai_total"], "ips_max": s["ips_max"],
                      "top_investment_group": s["top_investment_group"], "by_group": by_group,
@@ -272,6 +274,8 @@ def get_events(hub_ids=None, region=None, group=None, type=None, from_date=None,
         "by_type": dict(Counter(e["type"] for e in events).most_common()),
         "by_severity": dict(Counter(e["severity"] for e in events)),
         "by_month": {MONTH_NAMES[m - 1]: n for m, n in sorted(Counter(int(e["start"][5:7]) for e in events).items())},
+        "by_month_share_pct": {MONTH_NAMES[m - 1]: round(100 * n / len(events), 1)
+                               for m, n in sorted(Counter(int(e["start"][5:7]) for e in events).items())},
         "total_damage_usd": round(sum(damages)) if damages else None,
         "events_with_known_damage": len(damages),
     }
@@ -299,6 +303,8 @@ def _aggregate(rows):
     agg["avg_min_f"] = round(sum(r["avg_min_f"] * r["days"] for r in rows) / days, 1)
     agg["pct_snow_days"] = round(100 * agg["snow_days"] / days, 1)
     agg["pct_precip_days"] = round(100 * agg["precip_days"] / days, 1)
+    agg["pct_days_max_ge_90f"] = round(100 * agg["days_max_ge_90f"] / days, 1)
+    agg["pct_days_min_le_32f"] = round(100 * agg["days_min_le_32f"] / days, 1)
     return agg
 
 
@@ -320,6 +326,8 @@ def _normal(rows_by_month_of_year, months_of_year):
     norm["avg_min_f"] = round(temp_min / days, 1)
     norm["pct_snow_days"] = round(100 * total["snow_days"] / total["days"], 1)
     norm["pct_precip_days"] = round(100 * total["precip_days"] / total["days"], 1)
+    norm["pct_days_max_ge_90f"] = round(100 * total["days_max_ge_90f"] / total["days"], 1)
+    norm["pct_days_min_le_32f"] = round(100 * total["days_min_le_32f"] / total["days"], 1)
     return norm
 
 
@@ -348,6 +356,7 @@ def get_weather_stats(hub_ids=None, region=None, from_month=None, to_month=None)
         else:
             monthly = {MONTH_NAMES[m - 1]: _normal(by_moy, [m]) for m in range(1, 13)}
             out[h["id"]] = {"city": h["city"], "normal_year": _normal(by_moy, list(range(1, 13))),
+                            "normal_by_season": {name: _normal(by_moy, months) for name, months in SEASONS.items()},
                             "normal_by_month": monthly}
     return {"data_through": data_through(),
             "period": [from_month, to_month] if from_month else "30-year normals 1996-2025",
@@ -385,8 +394,11 @@ def query_live_weather(hub_id, from_date, to_date, variable, operator, value):
         raise ToolError(f"Open-Meteo returned HTTP {e.code}: {e.read().decode(errors='replace')[:200]}")
     except urllib.error.URLError as e:
         raise ToolError(f"Open-Meteo could not be reached: {e.reason}")
-    vals = [v for v in data["daily"][variable] if v is not None]
-    hits = [t for t, v in zip(data["daily"]["time"], data["daily"][variable]) if v is not None and OPERATORS[operator](v, value)]
+    daily = data.get("daily") or {}
+    if variable not in daily or "time" not in daily:
+        raise ToolError(f"Open-Meteo returned no {variable} data for this period.")
+    vals = [v for v in daily[variable] if v is not None]
+    hits = [t for t, v in zip(daily["time"], daily[variable]) if v is not None and OPERATORS[operator](v, value)]
     return {"data_through": data_through(), "source": "Open-Meteo Historical Weather API (live call)",
             "hub_id": hub_id, "city": hub["city"], "period": [from_date, to_date],
             "condition": f"{variable} {operator} {value} {LIVE_VARIABLES[variable]}",
@@ -459,7 +471,8 @@ def tool_definitions():
                         "precipitation days, hot days (max >= 90°F), freezing days (min <= 32°F), snowfall, "
                         "precipitation, average temperatures. With from_month/to_month (YYYY-MM): the period, the "
                         "30-year normal for the same months and the difference. Without dates: 30-year normals "
-                        "per calendar month and for the whole year (usual conditions).",
+                        "for the whole year, per season and per calendar month (usual conditions). Season and "
+                        "year values are sums of days / inches over the period and averages of temperatures.",
          "input_schema": _obj({"hub_ids": hub_list, "region": region,
                                "from_month": {"type": "string", "description": "YYYY-MM"},
                                "to_month": {"type": "string", "description": "YYYY-MM"}})},
@@ -497,5 +510,7 @@ def run_tool(name, tool_input):
         return fn(**(tool_input or {})), False
     except ToolError as e:
         return {"error": str(e)}, True
-    except TypeError as e:  # unexpected or missing argument
+    except TypeError as e:  # unexpected or missing argument, or an argument of the wrong type
         return {"error": f"Invalid arguments for {name}: {e}"}, True
+    except Exception as e:  # a tool bug or an unexpected live API response must not break the whole answer
+        return {"error": f"{name} failed ({type(e).__name__}). Answer without this result and say it failed."}, True

@@ -5,7 +5,8 @@ Output: data/raw/storm_events/<year>.json (records matched to the hubs, one file
 
 - Storm Events has no query API: the script streams each yearly bulk file
   (StormEvents_details, newest version of each year), unzips it in memory and keeps only:
-  * the planned event types (ice storm, tropical, flood, tornado, hail, thunderstorm wind)
+  * the planned event types (ice storm, winter storm, blizzard, extreme cold, tropical, flood,
+    tornado, hail, thunderstorm wind)
   * records in a hub's county (cz_type C) or forecast zone (cz_type Z). Zones were renumbered
     over the years, so a zone record matches when its number is in the hub's
     storm_events_zones.numbers and its name matches storm_events_zones.name_pattern (hubs.json)
@@ -45,6 +46,9 @@ RADIUS_TYPES = {"Tornado", "Flash Flood", "Flood", "Hail", "Thunderstorm Wind"}
 # Storm Events event_type -> hazard group (from the Selected sources table)
 EVENT_GROUPS = {
     "Ice Storm": "winter",
+    "Winter Storm": "winter",
+    "Blizzard": "winter",
+    "Extreme Cold/Wind Chill": "winter",
     "Hurricane (Typhoon)": "tropical_cyclone",
     "Hurricane": "tropical_cyclone",
     "Tropical Storm": "tropical_cyclone",

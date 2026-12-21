@@ -60,6 +60,7 @@ class ChatResponse(BaseModel):
     tool_calls: list[ToolCall]
     model: str
     usage: dict
+    answer_format: str   # "json" when the model followed the schema; see agent._parse_answer
     data_through: str
 
 

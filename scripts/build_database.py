@@ -46,6 +46,8 @@ MAX_RECORD_DAYS = 7           # a long Storm Events record (e.g. a river flood) 
 
 # --- Severity tiers and recovery days (KPI Step 0) ---
 SEVERE_SNOW_EVENT_IN = 12.0
+SEVERE_FLOOD_DAYS = 3          # a flood event with >= 3 disruption days is Severe
+SEVERE_TROPICAL_GUST_MPH = 74.0  # hurricane-force model gust during a tropical event = Severe
 SEVERE_GUST_MPH = 75.0
 SEVERE_DAMAGE_USD = 1_000_000
 SEVERE_HEAT_DAYS = 3
@@ -67,6 +69,9 @@ DESCRIPTION_CHARS = 300
 
 STORM_TYPES = {
     "Ice Storm": ("winter", "ice"),
+    "Blizzard": ("winter", "blizzard"),
+    "Winter Storm": ("winter", "winter_storm"),
+    "Extreme Cold/Wind Chill": ("winter", "cold"),
     "Hurricane (Typhoon)": ("tropical_cyclone", "hurricane"),
     "Hurricane": ("tropical_cyclone", "hurricane"),
     "Tropical Storm": ("tropical_cyclone", "tropical_storm"),
@@ -194,16 +199,18 @@ def group_days_into_events(days):
     return events
 
 
-def classify(group, triggers, n_days, snow_by_day):
+def classify(group, triggers, n_days, snow_by_day, gust_max):
     types = Counter(t["type"] for t in triggers)
     if group == "winter":
         snow_total = sum(snow_by_day.values())
         severe = snow_total >= SEVERE_SNOW_EVENT_IN or "blizzard" in types or "ice" in types
     elif group == "tropical_cyclone":
-        severe = "hurricane" in types
+        # NOAA often records a hurricane as a Tropical Storm away from landfall: hurricane-force model gusts count too
+        severe = "hurricane" in types or gust_max >= SEVERE_TROPICAL_GUST_MPH
     elif group == "flood":
-        # A "Flood" (river / areal) record alone is moderate; severe needs coastal flooding or >= $1M damage
-        severe = ("coastal" in types or
+        # A "Flood" (river / areal) record alone is moderate; severe needs coastal flooding, >= $1M damage
+        # or a long event (>= 3 disruption days)
+        severe = ("coastal" in types or n_days >= SEVERE_FLOOD_DAYS or
                   any((t.get("damage_usd") or 0) >= SEVERE_DAMAGE_USD for t in triggers))
     elif group == "severe_storms":
         severe = (any((t.get("rating") or 0) >= 2 for t in triggers) or
@@ -216,7 +223,7 @@ def classify(group, triggers, n_days, snow_by_day):
 
 
 def main_type(group, triggers, severity):
-    priority = {"winter": ["ice", "blizzard", "snow", "cold"], "tropical_cyclone": ["hurricane", "tropical_storm"],
+    priority = {"winter": ["ice", "blizzard", "snow", "winter_storm", "cold"], "tropical_cyclone": ["hurricane", "tropical_storm"],
                 "flood": ["coastal", "river", "flash", "heavy_rain"], "severe_storms": ["tornado", "hail", "wind"],
                 "extreme_heat": ["heat"]}[group]
     present = {t["type"] for t in triggers}
@@ -229,13 +236,13 @@ def build_events(hub, group, days_map, weather_daily_index):
         triggers = [t for d in dates for t in days_map[d]]
         start, end = dates[0], dates[-1]
         duration = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
-        snow_by_day = {}
-        if group == "winter":
-            for d in dates:
-                i = weather_daily_index.get(d)
-                if i is not None:
-                    snow_by_day[d] = weather_daily_index["__snow"][i] or 0
-        severity = classify(group, triggers, len(dates), snow_by_day)
+        snow_by_day, gust_max = {}, 0.0
+        for d in dates:
+            i = weather_daily_index.get(d)
+            if i is not None:
+                snow_by_day[d] = weather_daily_index["__snow"][i] or 0
+                gust_max = max(gust_max, weather_daily_index["__gust"][i] or 0)
+        severity = classify(group, triggers, len(dates), snow_by_day, gust_max)
         recovery = RECOVERY_DAYS[group][1 if severity == "severe" else 0]
         storm = [t for t in triggers if t["source"] == "storm_events"]
         unique_storm = {t["event_id"]: t for t in storm}.values()
@@ -424,6 +431,7 @@ def main():
         daily = json.loads((RAW_WEATHER / f"{hub['id']}.json").read_text(encoding="utf-8"))["daily"]
         index = {d: i for i, d in enumerate(daily["time"])}
         index["__snow"] = daily["snowfall_sum"]
+        index["__gust"] = daily["wind_gusts_10m_max"]
         w_days = weather_disruption_days(daily)
         s_days = storm_disruption_days(records_by_hub[hub["id"]])
 

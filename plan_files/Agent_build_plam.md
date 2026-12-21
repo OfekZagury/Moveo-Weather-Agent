@@ -125,7 +125,7 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 ## Tech Stack
 - Deployment: Vercel, one project: the frontend as static files on the CDN, FastAPI as a Python function at `/api`, the JSON files bundled with the function. `OPENROUTER_API_KEY` and `OPENROUTER_AGENT_MODEL` set in the Vercel project's environment variables
 - Python agent: **OpenRouter** (OpenAI-compatible Chat Completions API, called with `httpx`), a manual tool loop in `agent/agent.py`. Any OpenRouter model with tool support can be used
-  * Settings in `.env` (not committed): `OPENROUTER_API_KEY`, `OPENROUTER_AGENT_MODEL` (currently `google/gemini-3.8-flash`), optional `AGENT_REASONING_EFFORT`, `AGENT_MAX_TOKENS`, `OPENROUTER_BASE_URL`. Loaded by `agent/config.py`; real environment variables win
+  * Settings in `.env` (not committed): `OPENROUTER_API_KEY`, `OPENROUTER_AGENT_MODEL` (currently `google/gemini-3.8-flash`), `AGENT_REASONING_EFFORT` (currently `low`, chosen from the eval run below), optional `AGENT_MAX_TOKENS`, `OPENROUTER_BASE_URL`. Loaded by `agent/config.py`; real environment variables win
   * The loop records every tool call for the API response and the evals
   * Prompt caching: the static system prompt has a cache breakpoint (used by providers that support it); today's date is a separate block
   * No graph framework (LangGraph / LangChain): one agent, one loop, 7 tools, no branches or multi-step state
@@ -157,12 +157,25 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 | `scripts/fetch_weather.py` | **Done.** One Open-Meteo request per hub for 1996–2025, waits between hubs and retries on HTTP 429 (rate limit), skips hubs already fetched. Saves `data/raw/weather_daily/<hub_id>.json` (local cache, not committed) |
 | `scripts/fetch_storm_events.py` | **Done.** Streams the 30 yearly Storm Events files (newest version of each, ~342 MB, not saved), keeps only the planned event types in the hubs' counties and zones, plus tornadoes whose path passes within 10 mi. Dates from `BEGIN_YEARMONTH` + `BEGIN_DAY`. Saves `data/raw/storm_events/<year>.json` (local cache, not committed) |
 | `scripts/build_database.py` | **Done.** Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
+| `scripts/check_database.py` | **Done.** Checks the built files: recomputes every stored number from its inputs, checks every threshold day and Storm Events record is inside an event, and compares 44 known storms (results in Weather_data_plan.md) |
 | `scripts/check_alerts.py` | Compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
 | `agent/api.py` | **Done.** FastAPI app: `POST /api/chat`, `GET /api/health`, `GET /api/hubs` |
 | `agent/tools.py` | **Done.** The 7 tools |
 | `agent/prompt.py` | **Done.** The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `data/agent_examples.json` |
 | `agent/agent.py` | **Done.** The agent loop: LLM on OpenRouter + tools, final answer in a JSON schema |
-| `evals/run_evals.py` | Runs a set of questions from `data/agent_examples.json`, checks which tools were called and the key numbers in the answer |
+| `evals/run_evals.py` | **Done.** Runs the 25 questions in `evals/cases.json` (from `data/agent_examples.json`) through the real agent. Checks per question: expected tools and arguments called, every number in the answer found in a tool result, JSON answer format, out-of-scope questions declined. Prints a pass/fail table with time and cost; `--model` / `--effort` to compare. Results in `evals/results/` (not committed) |
+| `tests/` | **Done.** pytest (`python -m pytest`): build rules (thresholds, Storm Events filters, gap merging, severity, recovery, EAI, IPS), the 7 tools on the real data, tool schemas = function arguments, agent loop and API edge cases with a fake OpenRouter (plain-text / fenced / invalid answers, bad tool arguments, tool-round limit, 401 / 402 / 429 / network errors, history trimming). Live tests (Open-Meteo, bad OpenRouter key) run with `RUN_LIVE=1` |
+
+### Eval results (2026-12-21)
+| Model, effort | Passed | Median time per answer | Cost per question |
+|---|---|---|---|
+| `google/gemini-3.8-flash`, default | 25 / 25 | 16.7 s | $0.013 |
+| `google/gemini-3.8-flash`, **low (chosen)** | 25 / 25 | 9.5 s | $0.007 |
+| `anthropic/claude-haiku-5.5`, default | 24 / 25 | 6.2 s | $0.002 |
+
+- The first run failed 3 questions on the number check: the model calculated numbers itself (a reduction, monthly shares, seasonal averages).
+- Fixed by adding these to the tools (`closure_days_avoided_per_year`, `by_month_share_pct`, `normal_by_season`, `pct_days_max_ge_90f` / `pct_days_min_le_32f`) and by a stricter prompt rule.
+- Haiku's one failure was a made-up cut-off value ("above 0.05").
 
 ## Project Requirements
 - Include some deterministic scoring or ranking logic (not only LLM output)
