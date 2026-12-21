@@ -153,9 +153,73 @@ How should the ranking be done, what logic can be used, take these points into c
 4. Will extra investment in hub resilience improve the chances of hub to still work under hazard conditions
 5. What is the time period of hazards and conditions? long time periods should be considered with higher priority
 
+The score has 2 factors, both calculated per hub and per hazard group from the 1996–2025 data:
+1. **Pure risk: Expected Annual Impact (EAI)**: how many days a year the hub is expected to be closed
+2. **Investment Priority Score (IPS)**: how much a fix is worth, based on the avoidable risk, the hub's importance and the fix's cost and time
+
+Both factors use the hazard rates (EAI is part of IPS). All scoring is deterministic: the same data always gives the same result.
+
+### Step 0: From disruption days to events
+- **Event**: consecutive disruption days of the same hazard group at a hub. Days 1 day apart are merged into one event. Event records (Storm Events) use their `begin` to `end` dates
+- **Duration (D)**: the number of days in the event. Measured from each hub's own data, so it differs by location
+- **Severity tier**: each event is Moderate or Severe, read from fields we already have
+- **Recovery days (R)**: days the hub stays closed after the weather ends, set by group and severity tier (starting assumption)
+- **Closure days per event: C = D + R**
+
+| Hazard group | Severe if | Moderate otherwise | Recovery days R (Moderate / Severe) |
+|---|---|---|---|
+| Winter | Snowfall ≥ 12" in the event, or blizzard, or an Ice Storm event | Any other winter disruption day | 1 / 3 |
+| Tropical cyclone | Hurricane event | Tropical Storm event | 2 / 7 |
+| Flood | River or coastal flood event, or event damage ≥ $1M | Flash flood or daily precipitation ≥ 3" only | 1 / 5 |
+| Severe storms | Tornado EF2+, or wind gust ≥ 75 mph | Any other severe storm disruption day | 0 / 3 |
+| Extreme heat | 3 or more consecutive days | 1–2 days | 0 / 1 |
+
+### Factor 1: Pure risk: Expected Annual Impact (EAI)
+- **EAI (hub, group) = sum of closure days (C) of all events in the group ÷ 30**
+- **EAI (hub) = sum of EAI over the 5 hazard groups**
+- Unit: expected closure days per year (e.g. "Dallas loses about 4 days a year")
+- Covers: probability (how many events happened), consecutive days (D), severity and recovery time (R by severity tier). Rare severe events weigh more through their longer recovery
+- Shown next to the score, not part of it:
+  * Annual probability p = years with at least 1 event ÷ 30
+  * Return period = 1 ÷ p (e.g. "1 in 3 years"). Not in the formula: it is the same as p, so it would count probability twice
+  * Severe-tier return period = 1 ÷ (years with a Severe event ÷ 30)
+  * Trend: EAI over 2016–2025 next to the 30-year EAI
+- Low confidence flag: fewer than 3 events in 30 years for the group
+- Hub risk ranking: sort hubs by EAI (hub). Region questions sort only the hubs in that `region`
+
+### Factor 2: Investment Priority Score (IPS)
+- **IPS (hub, group) = EAI (hub, group) × Avoidable share (group) × Importance (hub) ÷ (Cost tier (group) × Time tier (group))**
+- **Avoidable share**: the part of closure days caused by damage or power, which a fix can prevent. Closures from access (roads) and safety / orders cannot be fixed by investing in the hub. This answers the open question in Weather Data requirements: snow that closes all roads is not solvable, so Winter has a low avoidable share
+- **Importance (1–3)**: `importance` field in `hubs.json`, from the number of main (2-digit) Interstates through the metro area (`interstates` field): 4 or more = 3, 2–3 = 2, 0–1 = 1
+- **Cost tier**: 1 = under $100k, 2 = $100k–$1M, 3 = over $1M
+- **Time tier** (time to apply the fix): 1 = under 3 months, 2 = 3–12 months, 3 = over 12 months
+- Lower cost and shorter time give a higher score
+
+| Hazard group | Typical fix | Avoidable share | Cost tier | Time tier |
+|---|---|---|---|---|
+| Winter | Backup generator, roof snow-load reinforcement, snow and ice removal contract | 0.3 | 2 | 1 |
+| Tropical cyclone | Wind-rated roof and doors, shutters, backup generator | 0.3 | 3 | 3 |
+| Flood | Flood barriers, raised electrical and equipment, drainage | 0.5 | 2 | 2 |
+| Severe storms | Roof and door hardening, backup generator | 0.7 | 2 | 2 |
+| Extreme heat | Backup generator, cooling for staff | 0.8 | 1 | 1 |
+
+- Investment ranking: sort all hub × hazard group pairs by IPS (e.g. "Houston, Flood"). A hub's investment priority = its highest IPS, with the matching fix
+
+### Example (made-up numbers)
+- A hub has 12 flood events in 30 years, average duration 1.5 days: 4 Severe (R = 5) and 8 Moderate (R = 1)
+- Closure days = 12 × 1.5 + 4 × 5 + 8 × 1 = 46, so **EAI = 46 ÷ 30 = 1.5 days a year**
+- Events happened in 10 of the 30 years: p = 33%, return period about 1 in 3 years
+- Importance = 3: **IPS = 1.5 × 0.5 × 3 ÷ (2 × 2) = 0.56**
+
+### Points to check after the first run
+- The Winter rule "min temperature ≤ 0°F" may count many days a year in the northern hubs (e.g. Minneapolis), and make cold alone dominate their EAI. If so, consider requiring 2 or more consecutive days, or a lower value (e.g. ≤ −10°F)
+
 
 ## Assumptions taken in the process
 - Hubs: 15 main US cities listed in `hubs.json`, measured at city-center coordinates (no exact hub sites)
 - All hubs are same kind, no considerations in hub type and all kind of risks are taken into considerations 
 - T9here is no data on company past closure and delay logs
 - For now all periods and times of year will be counted as the same business expectations, no special consideration for business peaks 
+- KPI values are starting assumptions, not measured: recovery days (R), severity tiers, avoidable shares, fix cost and time tiers, and the importance rule. The agent states this in its answers
+- Hub importance comes only from the number of main Interstates through the metro (no data on the company's hub network or freight volume)
+- Fix costs and times are general tiers per hazard group, the same for every hub (no site surveys)
