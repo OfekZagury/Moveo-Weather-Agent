@@ -123,13 +123,14 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 
 
 ## Tech Stack
-- Deployment: Vercel, one project: the frontend as static files on the CDN, FastAPI as a Python function at `/api`, the JSON files bundled with the function. `ANTHROPIC_API_KEY` set in the Vercel project's environment variables
-- Python agent: **Anthropic Python SDK with the Tool Runner** (`client.beta.messages.tool_runner` + `@beta_tool`)
+- Deployment: Vercel, one project: the frontend as static files on the CDN, FastAPI as a Python function at `/api`, the JSON files bundled with the function. `OPENROUTER_API_KEY` and `OPENROUTER_AGENT_MODEL` set in the Vercel project's environment variables
+- Python agent: **OpenRouter** (OpenAI-compatible Chat Completions API, called with `httpx`), a manual tool loop in `agent/agent.py`. Any OpenRouter model with tool support can be used
+  * Settings in `.env` (not committed): `OPENROUTER_API_KEY`, `OPENROUTER_AGENT_MODEL` (currently `google/gemini-3.8-flash`), optional `AGENT_REASONING_EFFORT`, `AGENT_MAX_TOKENS`, `OPENROUTER_BASE_URL`. Loaded by `agent/config.py`; real environment variables win
+  * The loop records every tool call for the API response and the evals
+  * Prompt caching: the static system prompt has a cache breakpoint (used by providers that support it); today's date is a separate block
   * No graph framework (LangGraph / LangChain): one agent, one loop, 7 tools, no branches or multi-step state
-  * Tools are plain Python functions; `strict: true` on the tools so inputs always match the schema (enums for groups, regions, sort fields)
-  * Final answer in a fixed JSON schema (structured outputs), which covers the "structured output format" requirement
-  * Model: `claude-opus-5-5` at `low` / `medium` effort, to keep chat and voice answers fast
-  * Alternative if a model-agnostic framework is wanted: PydanticAI
+  * Tools are plain Python functions with JSON schemas (enums for hubs, groups, regions, sort fields); every input is validated again in `agent/tools.py` and errors go back to the model
+  * Final answer in a fixed JSON schema (`response_format` json_schema, strict), which covers the "structured output format" requirement. If a model returns plain text, it is wrapped into the same schema
 - Backend: FastAPI. `POST /api/chat` runs the agent; the 4 JSON files are loaded into memory at start
 - Frontend: **Vite + React + TypeScript + Tailwind + shadcn/ui** (premium look), calls the API with `fetch`. `react-markdown` for answers with tables
 - Voice: the browser's Web Speech API, `SpeechRecognition` (speech to text) and `speechSynthesis` (reads the answer aloud). No backend change. Works in Chrome, Edge and Safari, not Firefox
@@ -147,6 +148,7 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 - `data/`: `hubs.json`, `agent_examples.json` and the database files the agent reads
 - `data/raw/`: raw fetched data, a local cache for the ingest scripts (not committed, see `.gitignore`)
 - `scripts/`: one script per file
+- `agent/`: the agent: `tools.py` (7 tools), `prompt.py` (system prompt), `agent.py` (loop with the LLM on OpenRouter), `config.py` (.env settings), `api.py` (FastAPI). Run locally: `uvicorn agent.api:app --reload`. Dependencies in `requirements.txt`
 
 ## Scripts
 | Script | What it does |
@@ -154,11 +156,12 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 | `scripts/check_sources.py` | Checks that every planned field can be fetched from both sources (written and run, results in Weather_data_plan.md) |
 | `scripts/fetch_weather.py` | **Done.** One Open-Meteo request per hub for 1996–2025, waits between hubs and retries on HTTP 429 (rate limit), skips hubs already fetched. Saves `data/raw/weather_daily/<hub_id>.json` (local cache, not committed) |
 | `scripts/fetch_storm_events.py` | **Done.** Streams the 30 yearly Storm Events files (newest version of each, ~342 MB, not saved), keeps only the planned event types in the hubs' counties and zones, plus tornadoes whose path passes within 10 mi. Dates from `BEGIN_YEARMONTH` + `BEGIN_DAY`. Saves `data/raw/storm_events/<year>.json` (local cache, not committed) |
-| `scripts/build_database.py` | Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
+| `scripts/build_database.py` | **Done.** Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
 | `scripts/check_alerts.py` | Compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
-| `api/index.py` | FastAPI app: `POST /api/chat` |
-| `agent/tools.py` | The 7 tools |
-| `agent/prompt.py` | The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `data/agent_examples.json` |
+| `agent/api.py` | **Done.** FastAPI app: `POST /api/chat`, `GET /api/health`, `GET /api/hubs` |
+| `agent/tools.py` | **Done.** The 7 tools |
+| `agent/prompt.py` | **Done.** The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `data/agent_examples.json` |
+| `agent/agent.py` | **Done.** The agent loop: LLM on OpenRouter + tools, final answer in a JSON schema |
 | `evals/run_evals.py` | Runs a set of questions from `data/agent_examples.json`, checks which tools were called and the key numbers in the answer |
 
 ## Project Requirements

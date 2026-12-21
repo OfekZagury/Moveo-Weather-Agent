@@ -33,7 +33,7 @@ One record per hub, per day, at the hub's coordinates.
 | Max heat index (apparent temperature) | °F | Extreme heat (≥ 115°F) |
 | Precipitation total | in | Flood (≥ 3" in a day) |
 | Snowfall | in | Winter (≥ 6" in a day), snowfall-day questions (e.g. Denver) |
-| Max wind gust | mph | Winter (blizzard: snow with gusts ≥ 35 mph), Severe storms (≥ 58 mph) |
+| Max wind gust | mph | Winter (blizzard: snow ≥ 4" with gusts ≥ 45 mph), Severe storms (≥ 58 mph) |
 
 Also used for the general weather conditions summary of each hub (monthly averages calculated from the daily data).
 
@@ -92,20 +92,21 @@ Besides the fields above, every event should have, where available:
 - **Short description**: lets the agent cite real events when explaining a ranking (e.g. "the Feb 2021 freeze in Dallas")
 
 ### Matching events to a hub
-- An event belongs to a hub if it is recorded in the hub's **county** or **forecast zone**, or is within the group's radius from the hub's coordinates (10 mi for tornadoes)
+- An event belongs to a hub if it is within **10 mi** of the hub's coordinates (flood, flash flood, hail, thunderstorm wind, tornado records, which have coordinates), or is recorded in the hub's **forecast zone** (ice storm, tropical, coastal flood / storm surge records, which have no coordinates)
+- Why distance and not county: a county can be far larger than the hub's surroundings. With county matching, Maricopa County (Phoenix, ~9,200 sq mi) gave 580 flash flood records and all hubs got 12–54 closure days a year (changed 2026-12-21)
 - County-based events: Flash Flood, Flood, Tornado, Hail, Thunderstorm Wind. Zone-based events: Ice Storm, Winter Storm, Heavy Snow, Blizzard, Extreme Cold/Wind Chill, Heat / Excessive Heat, Hurricane, Tropical Storm, Coastal Flood, Storm Surge/Tide
 - `hubs.json` holds each hub's `state_fips`, `county_fips`, `forecast_zone` and `nws_office` for this matching
 - Zones were renumbered during 1996–2025 (e.g. Chicago zone 14 "Cook" → 104 "Central Cook" in 2020, Phoenix 23 "Greater Phoenix Area" → 543 "Central Phoenix" in 2018, Miami uses both 74 "Metropolitan Miami-Dade" and 173 "Coastal Miami-Dade"). So each hub has `storm_events_zones` in `hubs.json`: all zone numbers that covered it over the years + a regex its zone name must match. A zone record matches only if both fit (a reused number in another place does not match)
-- Tornadoes are matched by distance only: the shortest distance from the hub to the tornado path (begin to end point) ≤ 10 mi. Records without coordinates fall back to the county
+- Distance = the shortest distance from the hub to the record's begin–end segment (a point when there is no end point). Records without coordinates (mostly older years) fall back to the hub's county
 - No double counting: each event is counted in one hazard group only. A hurricane's flooding is a flood event with cause "tropical cyclone"
 
 # Hazards list
 
 | # | Hazard group | Includes | How it closes the hub | Absolute disruption threshold (starting assumption) |
 |---|---|---|---|---|
-| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow with gusts ≥ 35 mph (blizzard), or an Ice Storm event recorded in the hub's forecast zone (stands in for ice ≥ 0.25"), or min temperature ≤ −10°F |
+| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow ≥ 4" with gusts ≥ 45 mph (blizzard; changed from "any snow with gusts ≥ 35 mph", which the model data met too often), or an Ice Storm event recorded in the hub's forecast zone (stands in for ice ≥ 0.25"), or min temperature ≤ −10°F |
 | 2 | Tropical cyclone | Hurricane, tropical storm | Damage, power, evacuation | A Hurricane or Tropical Storm event (winds ≥ 39 mph) recorded in the hub's forecast zone |
-| 3 | Flood | One hazard with a flood type field: flash / river / coastal (incl. storm surge) | Access, water inside, evacuation (coastal) | Daily precipitation ≥ 3", or a recorded flood event in the hub's area |
+| 3 | Flood | One hazard with a flood type field: flash / river / coastal (incl. storm surge) | Access, water inside, evacuation (coastal) | Daily precipitation ≥ 3", or a flash / river flood record within 10 mi of the hub, or a coastal flood record in the hub's forecast zone |
 | 4 | Severe storms | Tornado, hail, thunderstorm wind / derecho | Damage, power | Wind gust ≥ 58 mph, or hail ≥ 2", or a tornado (EF1+) within 10 mi |
 | 5 | Extreme heat | Extreme levels only | Power (grid failure / rolling blackouts), unsafe for staff | Max temperature ≥ 115°F, or heat index ≥ 115°F |
 
@@ -193,7 +194,7 @@ Both factors use the hazard rates (EAI is part of IPS). All scoring is determini
 |---|---|---|---|
 | Winter | Snowfall ≥ 12" in the event, or blizzard, or an Ice Storm event | Any other winter disruption day | 1 / 3 |
 | Tropical cyclone | Hurricane event | Tropical Storm event | 2 / 7 |
-| Flood | River or coastal flood event, or event damage ≥ $1M | Flash flood or daily precipitation ≥ 3" only | 1 / 5 |
+| Flood | Coastal flood event, or event damage ≥ $1M (a river / areal `Flood` record alone is Moderate: NOAA uses it for many small floods) | Any other flood | 1 / 5 |
 | Severe storms | Tornado EF2+, or wind gust ≥ 75 mph | Any other severe storm disruption day | 0 / 3 |
 | Extreme heat | 3 or more consecutive days | 1–2 days | 0 / 1 |
 
