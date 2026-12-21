@@ -46,6 +46,14 @@ City: str, risk: float, risk_justification: str, usual_conditions_summary: str, 
 - Caching: Redis
 - Queue: RabbitMQ
 
+# Weather Data and questions
+- What are the different weather conditions, and which of them require caring and should trigger investments
+- Seasons and impact on cities and seasoning cycles
+- Different kinds of risks: extreme warm, raining, snowing, hazards as tornadoes and hurricanes, what actually affects distribution
+- How should the ranking be done, what logic can be used
+- what conditions cannot be avoided and are not solvable no matter how much will be spent on them? 
+for example, a snow closes all roads around hub, will it matter how we invest in it?
+
 ## API
 - Weather API: need to explore options
 
@@ -59,6 +67,7 @@ City: str, risk: float, risk_justification: str, usual_conditions_summary: str, 
 - Clearly communicate assumptions, uncertainty and scoping
 
 ## Mission moving on
+- Find what kinds of weather data needed, complete 'Weather Data and questions'
 - Find weather API
 - Select tech stacks for each point
 - Plan architecture: 
