@@ -38,13 +38,13 @@ Region questions use the hub's region (US Census regions). Hub ids are used in a
 # Definitions
 - Disruption = a hub shutdown, from 4 causes: damage, access (roads), power, safety / orders.
 - Hazard groups and their disruption-day thresholds (absolute, the same for every hub):
-  - winter: snowfall >= 6 in a day, or snow with gusts >= 35 mph (blizzard), or an Ice Storm event in the hub's forecast zone, or min temperature <= -10°F
+  - winter: snowfall >= 6 in a day, or snow >= 4 in with gusts >= 45 mph (blizzard), or an Ice Storm event in the hub's forecast zone, or min temperature <= -10°F
   - tropical_cyclone: a Hurricane or Tropical Storm event in the hub's forecast zone
-  - flood: daily precipitation >= 3 in, or a recorded flood event (flash / river / coastal) in the hub's county or zone
-  - severe_storms: wind gust >= 58 mph, hail >= 2 in, or a tornado EF1+ within 10 mi
+  - flood: daily precipitation >= 3 in, or a flash / river flood record within 10 mi of the hub, or a coastal flood record in the hub's forecast zone
+  - severe_storms: wind gust >= 58 mph (model data, or a thunderstorm wind report >= 50 kt within 10 mi), hail >= 2 in within 10 mi, or a tornado EF1+ whose path passes within 10 mi
   - extreme_heat: max temperature >= 115°F or heat index >= 115°F
 - Event = consecutive disruption days of one group (1-day gaps merged). Closure days = event duration + recovery days.
-- Severity tiers and recovery days (moderate / severe): winter 1/3 (severe: snow >= 12 in, blizzard or ice storm); tropical_cyclone 2/7 (severe: hurricane); flood 1/5 (severe: river or coastal flood, or damage >= $1M); severe_storms 0/3 (severe: tornado EF2+ or gust >= 75 mph); extreme_heat 0/1 (severe: 3+ days).
+- Severity tiers and recovery days (moderate / severe): winter 1/3 (severe: snow >= 12 in, blizzard or ice storm); tropical_cyclone 2/7 (severe: hurricane); flood 1/5 (severe: coastal flood, or damage >= $1M); severe_storms 0/3 (severe: tornado EF2+ or gust >= 75 mph); extreme_heat 0/1 (severe: 3+ days).
 - EAI (Expected Annual Impact, the risk factor) = closure days of all events in 1996-2025 / 30 = expected closure days per year. Hub EAI = sum of the 5 groups.
 - Annual probability = years with at least 1 event / 30. Return period = 1 / probability ("about 1 in X years").
 - trend_ratio = EAI over 2016-2025 / 30-year EAI (above 1 = rising).
@@ -61,13 +61,13 @@ Region questions use the hub's region (US Census regions). Hub ids are used in a
 
 # Data
 - Daily weather: Open-Meteo Historical Weather API (ERA5 reanalysis, ~25 km grid), 1996 to data_through, at city-center coordinates.
-- Event records: NOAA Storm Events Database, matched to each hub's county / forecast zone (tornadoes: path within 10 mi).
+- Event records: NOAA Storm Events Database. Flood, hail, wind and tornado records are matched by distance (within 10 mi of the hub; records without coordinates by county). Ice storm, tropical and coastal flood records are matched by the hub's forecast zone.
 - Stored files are updated by an offline script, not live. query_live_weather is the only live call.
 
 # Limits (say them when relevant)
 - Hubs are city-center points, not real sites. Thresholds, recovery days, avoidable shares, cost / time tiers and importance are starting assumptions, not measured company data. There is no company closure or cost data.
 - Model weather smooths local extremes (e.g. gusts, local snowfall are underestimated).
-- County / zone event records cover the whole county or zone, not only the hub; damage is for the whole area; records may be incomplete (e.g. Hurricane Beryl, July 2024, is missing for Houston).
+- Zone event records cover the whole forecast zone, not only the hub; damage is for the whole area; records may be incomplete (e.g. Hurricane Beryl, July 2024, is missing for Houston).
 - Rare hazards (hurricanes, ice storms) have few events in 30 years, so their probabilities are uncertain.
 - Out of scope: forecasts, places that are not one of the hubs, the money a closure costs the business.
 

@@ -1,23 +1,31 @@
-"""Agent loop: Claude + the 7 tools, final answer in a fixed JSON schema.
+"""Agent loop: an LLM on OpenRouter + the 7 tools, final answer in a fixed JSON schema.
 
-A manual tool loop on the Messages API (instead of the SDK's beta Tool Runner) so that:
-- tool schemas are explicit JSON schemas with enums and `strict: true`
-- every tool call is recorded and returned to the API caller (used by the eval script)
-- the final answer is forced into ANSWER_SCHEMA with structured outputs
+OpenRouter exposes an OpenAI-compatible Chat Completions API, so any model with tool support
+can be used. The model id and API key come from .env (see agent/config.py).
+
+Loop: send the conversation + tools -> if the model calls tools, run them and send the results
+back -> repeat until the model returns the final answer (JSON matching answer_schema()).
+Every tool call is recorded and returned to the caller (API response, evals).
 """
 import json
+import re
 
-import anthropic
+import httpx
 
+from agent import config
 from agent.prompt import system_blocks
 from agent.tools import GROUPS, hub_ids, run_tool, tool_definitions
 
-MODEL = "claude-opus-5-5"
-EFFORT = "medium"          # low / medium keeps chat and voice answers fast
-MAX_TOKENS = 16000
 MAX_TOOL_ROUNDS = 8
-# Server-side refusal fallback: if the model declines a request, the API re-runs it on a fallback model.
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
+TIMEOUT_SECONDS = 120
+
+
+class LLMError(Exception):
+    """The model API failed. status is the HTTP status (or None for a network error)."""
+
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 def answer_schema():
@@ -39,77 +47,118 @@ def answer_schema():
     }
 
 
-_client = None
-
-
-def client():
-    global _client
-    if _client is None:
-        _client = anthropic.Anthropic()  # ANTHROPIC_API_KEY (Vercel env var) or a local `ant auth login`
-    return _client
-
-
 def _tools():
-    return [{**t, "strict": True} for t in tool_definitions()]
+    """Tool definitions in the OpenAI function format. Inputs are validated again in tools.py."""
+    return [{"type": "function",
+             "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}
+            for t in tool_definitions()]
+
+
+def _system_message():
+    # Content parts: the static part carries a cache breakpoint (used by providers that support caching)
+    return {"role": "system", "content": [{k: v for k, v in b.items()} for b in system_blocks()]}
+
+
+def _call_model(messages):
+    if not config.OPENROUTER_API_KEY:
+        raise LLMError("OPENROUTER_API_KEY is not set (.env file or environment variable).", status=500)
+    if not config.MODEL:
+        raise LLMError("OPENROUTER_AGENT_MODEL is not set (.env file or environment variable).", status=500)
+    body = {
+        "model": config.MODEL,
+        "messages": messages,
+        "tools": _tools(),
+        "tool_choice": "auto",
+        "max_tokens": config.MAX_TOKENS,
+        "response_format": {"type": "json_schema",
+                            "json_schema": {"name": "agent_answer", "strict": True, "schema": answer_schema()}},
+    }
+    if config.REASONING_EFFORT:
+        body["reasoning"] = {"effort": config.REASONING_EFFORT}
+    headers = {"Authorization": f"Bearer {config.OPENROUTER_API_KEY}", "X-Title": "Weather Risk Intelligence Agent"}
+    try:
+        r = httpx.post(f"{config.BASE_URL}/chat/completions", json=body, headers=headers, timeout=TIMEOUT_SECONDS)
+    except httpx.HTTPError as e:
+        raise LLMError(f"Could not reach OpenRouter: {e}") from e
+    try:
+        data = r.json()
+    except ValueError:
+        raise LLMError(f"OpenRouter returned HTTP {r.status_code} with a non-JSON body.", status=r.status_code)
+    if r.status_code != 200 or "error" in data:
+        err = data.get("error") or {}
+        status = err.get("code") if isinstance(err.get("code"), int) else r.status_code
+        raise LLMError(f"OpenRouter error: {err.get('message', r.text[:300])}", status=status)
+    return data
+
+
+def _parse_answer(text):
+    text = (text or "").strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.S)
+    if fenced:
+        text = fenced.group(1)
+    try:
+        answer = json.loads(text)
+        if isinstance(answer, dict) and "answer" in answer:
+            for key in ("hubs", "hazard_groups", "key_figures", "caveats", "follow_up_questions"):
+                answer.setdefault(key, [])
+            return answer
+    except json.JSONDecodeError:
+        pass
+    return _plain_answer(text)
+
+
+def _plain_answer(text):
+    return {"answer": text, "hubs": [], "hazard_groups": [], "key_figures": [], "caveats": [],
+            "follow_up_questions": []}
 
 
 def run_agent(history):
     """history: [{"role": "user" | "assistant", "content": str}, ...], last one from the user.
 
-    Returns {"answer": {...ANSWER_SCHEMA...}, "tool_calls": [...], "model": str, "usage": {...}}.
+    Returns {"answer": {...answer_schema()...}, "tool_calls": [...], "model": str, "usage": {...}}.
     """
-    messages = [{"role": m["role"], "content": m["content"]} for m in history]
-    tool_calls, usage = [], {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0}
-    tools, system = _tools(), system_blocks()
+    messages = [_system_message()] + [{"role": m["role"], "content": m["content"]} for m in history]
+    tool_calls = []
+    usage = {"prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0}
+    model = config.MODEL
 
     for _ in range(MAX_TOOL_ROUNDS + 1):
-        response = client().beta.messages.create(
-            model=MODEL,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            tools=tools,
-            messages=messages,
-            output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": answer_schema()}},
-            betas=[FALLBACK_BETA],
-            fallbacks="default",
-        )
-        for k in usage:
-            usage[k] += getattr(response.usage, k, 0) or 0
+        data = _call_model(messages)
+        model = data.get("model", model)
+        u = data.get("usage") or {}
+        usage["prompt_tokens"] += u.get("prompt_tokens") or 0
+        usage["completion_tokens"] += u.get("completion_tokens") or 0
+        usage["cached_tokens"] += (u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
 
-        if response.stop_reason == "refusal":
-            return _fallback_answer("I can't help with that request.", tool_calls, response, usage)
-        if response.stop_reason == "max_tokens":
-            return _fallback_answer("The answer was too long and was cut off. Please ask a narrower question.",
-                                    tool_calls, response, usage)
-        if response.stop_reason == "pause_turn":
-            messages.append({"role": "assistant", "content": response.content})
-            continue
-        if response.stop_reason != "tool_use":
-            text = "".join(b.text for b in response.content if b.type == "text")
+        choice = data["choices"][0]
+        msg = choice["message"]
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            if choice.get("finish_reason") == "length":
+                return _result(_plain_answer("The answer was too long and was cut off. Please ask a narrower "
+                                             "question."), tool_calls, model, usage)
+            return _result(_parse_answer(msg.get("content")), tool_calls, model, usage)
+
+        # Keep the assistant turn as returned (incl. reasoning details some models need back), then the results
+        assistant = {"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls}
+        if msg.get("reasoning_details"):
+            assistant["reasoning_details"] = msg["reasoning_details"]
+        messages.append(assistant)
+        for call in calls:
+            name = call["function"]["name"]
             try:
-                answer = json.loads(text)
+                args = json.loads(call["function"].get("arguments") or "{}")
+                result, is_error = run_tool(name, args) if isinstance(args, dict) else \
+                    ({"error": "Arguments must be a JSON object."}, True)
             except json.JSONDecodeError:
-                answer = {"answer": text, "hubs": [], "hazard_groups": [], "key_figures": [], "caveats": [],
-                          "follow_up_questions": []}
-            return {"answer": answer, "tool_calls": tool_calls, "model": response.model, "usage": usage}
+                args, result, is_error = {}, {"error": "Arguments were not valid JSON. Call the tool again."}, True
+            tool_calls.append({"name": name, "input": args, "is_error": is_error})
+            messages.append({"role": "tool", "tool_call_id": call["id"],
+                             "content": json.dumps(result, ensure_ascii=False)})
 
-        # Run every tool call of this turn, return all results in one user message
-        messages.append({"role": "assistant", "content": response.content})
-        results = []
-        for block in response.content:
-            if block.type != "tool_use":
-                continue
-            result, is_error = run_tool(block.name, block.input)
-            tool_calls.append({"name": block.name, "input": block.input, "is_error": is_error})
-            results.append({"type": "tool_result", "tool_use_id": block.id,
-                            "content": json.dumps(result, ensure_ascii=False), "is_error": is_error})
-        messages.append({"role": "user", "content": results})
-
-    return _fallback_answer("I could not finish the analysis within the tool-call limit. Please narrow the question.",
-                            tool_calls, response, usage)
+    return _result(_plain_answer("I could not finish the analysis within the tool-call limit. Please narrow the "
+                                 "question."), tool_calls, model, usage)
 
 
-def _fallback_answer(text, tool_calls, response, usage):
-    return {"answer": {"answer": text, "hubs": [], "hazard_groups": [], "key_figures": [], "caveats": [],
-                       "follow_up_questions": []},
-            "tool_calls": tool_calls, "model": getattr(response, "model", MODEL), "usage": usage}
+def _result(answer, tool_calls, model, usage):
+    return {"answer": answer, "tool_calls": tool_calls, "model": model, "usage": usage}

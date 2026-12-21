@@ -276,7 +276,11 @@ def get_events(hub_ids=None, region=None, group=None, type=None, from_date=None,
         "events_with_known_damage": len(damages),
     }
     key = (lambda e: e[sort_by] if e[sort_by] is not None else -1)
-    records = sorted(events, key=key, reverse=True)[:max(1, top_n)]
+    records = []
+    for e in sorted(events, key=key, reverse=True)[:max(1, top_n)]:
+        ids = e["storm_event_ids"]
+        records.append({**{k: v for k, v in e.items() if k != "storm_event_ids"},
+                        "storm_records": len(ids)})
     return {"data_through": data_through(), "summary": summary, "sorted_by": sort_by, "records": records,
             "note": "Damage is for the whole county or forecast zone, not only the hub. Event records may be incomplete."}
 

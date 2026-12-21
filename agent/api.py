@@ -10,12 +10,11 @@ The backend is stateless: the frontend keeps the chat history and sends it with 
 import uuid
 from typing import Literal
 
-import anthropic
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from agent.agent import run_agent
+from agent.agent import LLMError, run_agent
 from agent.tools import hubs_doc
 
 MAX_HISTORY_MESSAGES = 40     # last ~20 turns
@@ -86,13 +85,15 @@ def chat(req: ChatRequest):
         raise HTTPException(400, "The last message must be from the user.")
     try:
         result = run_agent(history)
-    except anthropic.AuthenticationError:
-        raise HTTPException(500, "The server has no valid Anthropic credentials (set ANTHROPIC_API_KEY).")
-    except anthropic.RateLimitError:
-        raise HTTPException(429, "Rate limited by the model API, try again shortly.")
-    except anthropic.APIStatusError as e:
-        raise HTTPException(502, f"Model API error {e.status_code}.")
-    except anthropic.APIConnectionError:
-        raise HTTPException(502, "Could not reach the model API.")
+    except LLMError as e:
+        if e.status in (401, 403):
+            raise HTTPException(500, "The server's OpenRouter API key is not valid (check OPENROUTER_API_KEY).")
+        if e.status == 402:
+            raise HTTPException(502, "The OpenRouter account has no credits left.")
+        if e.status == 429:
+            raise HTTPException(429, "Rate limited by the model API, try again shortly.")
+        if e.status == 500 and "not set" in str(e):
+            raise HTTPException(500, str(e))
+        raise HTTPException(502, f"Model API error: {e}")
     return ChatResponse(conversation_id=req.conversation_id or str(uuid.uuid4()),
                         data_through=hubs_doc().get("data_through", "unknown"), **result)
