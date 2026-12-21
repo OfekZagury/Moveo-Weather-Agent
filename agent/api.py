@@ -3,10 +3,12 @@
 Run locally (from the project root):  uvicorn agent.api:app --reload
 Endpoints:
   GET  /api/health  -> data dates and hub count
-  GET  /api/hubs    -> the hub list (for the frontend)
+  GET  /api/hubs    -> hub scores and the two criteria (the frontend uses one hub as the worked example)
+  GET  /api/criteria -> definitions and formulas of the two criteria (risk factor, investment profitability)
   POST /api/chat    -> {conversation_id?, messages: [{role, content}]} -> agent answer
 The backend is stateless: the frontend keeps the chat history and sends it with every turn.
 """
+import json
 import uuid
 from typing import Literal
 
@@ -15,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from agent.agent import LLMError, run_agent
-from agent.tools import hubs_doc
+from agent.tools import hubs_by_id, hubs_doc
 
 MAX_HISTORY_MESSAGES = 40     # last ~20 turns
 MAX_MESSAGE_CHARS = 8000
@@ -52,6 +54,7 @@ class ToolCall(BaseModel):
     name: str
     input: dict
     is_error: bool
+    ranking: dict | None = None   # rank_hubs only: the ranked rows, shown as a table in the chat
 
 
 class ChatResponse(BaseModel):
@@ -71,17 +74,40 @@ def health():
             "data_through": doc.get("data_through")}
 
 
+def _hub_summary(h):
+    s = h.get("scores", {})
+    return {"id": h["id"], "city": h["city"], "state": h["state"], "region": h["region"],
+            "importance": h["importance"], "eai_total": s.get("eai_total"), "ips_max": s.get("ips_max"),
+            "top_risk_group": h.get("justification", {}).get("top_risk_group"),
+            "top_investment_group": s.get("top_investment_group"),
+            "eai_by_group": {g: v["eai"] for g, v in s.get("by_group", {}).items()},
+            "by_group": {g: {k: v[k] for k in ("eai", "ips", "fix", "avoidable_share", "cost_tier", "time_tier")}
+                         for g, v in s.get("by_group", {}).items()},
+            "criteria": h.get("criteria")}
+
+
+def _ranking(call):
+    """The table data of a successful rank_hubs call, or None. Hub rows also get the hub's stored summary."""
+    if call["name"] != "rank_hubs" or call["is_error"]:
+        return None
+    result = json.loads(call["result"])
+    if not result["ranking"]:
+        return None
+    hubs = hubs_by_id()
+    rows = [{**r, "hub": _hub_summary(hubs[r["hub_id"]])} if "hub_id" in r else r for r in result["ranking"]]
+    return {"by": result["by"], "group": result["group"], "level": result["level"], "order": result["order"],
+            "region": call["input"].get("region"), "criterion": result.get("criterion"),
+            "criteria": hubs_doc().get("criteria"), "rows": rows}
+
+
 @app.get("/api/hubs")
 def hubs():
-    out = []
-    for h in hubs_doc()["hubs"]:
-        s = h.get("scores", {})
-        out.append({"id": h["id"], "city": h["city"], "state": h["state"], "region": h["region"],
-                    "importance": h["importance"], "eai_total": s.get("eai_total"), "ips_max": s.get("ips_max"),
-                    "top_risk_group": h.get("justification", {}).get("top_risk_group"),
-                    "top_investment_group": s.get("top_investment_group"),
-                    "eai_by_group": {g: v["eai"] for g, v in s.get("by_group", {}).items()}})
-    return sorted(out, key=lambda h: -(h["eai_total"] or 0))
+    return sorted((_hub_summary(h) for h in hubs_doc()["hubs"]), key=lambda h: -(h["eai_total"] or 0))
+
+
+@app.get("/api/criteria")
+def criteria():
+    return hubs_doc()["criteria"]
 
 
 @app.post("/api/chat", response_model=ChatResponse)
@@ -103,5 +129,6 @@ def chat(req: ChatRequest):
         if e.status == 500 and "not set" in str(e):
             raise HTTPException(500, str(e))
         raise HTTPException(502, f"Model API error: {e}")
+    result = {**result, "tool_calls": [{**c, "ranking": _ranking(c)} for c in result["tool_calls"]]}
     return ChatResponse(conversation_id=req.conversation_id or str(uuid.uuid4()),
                         data_through=hubs_doc().get("data_through", "unknown"), **result)

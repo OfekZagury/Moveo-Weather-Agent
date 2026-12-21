@@ -96,6 +96,15 @@ def test_rank_hubs_invalid():
     assert "Unknown hazard group" in err("rank_hubs", by="eai", group="drought")
 
 
+def test_rank_hubs_names_the_criterion():
+    risk = ok("rank_hubs", by="eai")["criterion"]
+    invest = ok("rank_hubs", by="ips")["criterion"]
+    assert risk["name"] == "Risk factor" and "/ 30 years" in risk["formula"]
+    assert invest["name"] == "Investment profitability" and "cost tier x time tier" in invest["formula"]
+    assert ok("rank_hubs", by="eai", group="flood")["criterion"]["name"] == "Risk factor (flood only)"
+    assert "criterion" not in ok("rank_hubs", by="trend_ratio", group="flood")
+
+
 # ------------------------------------------------------------------ 3. get_hub_risk
 
 def test_get_hub_risk():
@@ -239,3 +248,14 @@ def test_derived_numbers():
     assert sum(s["days_max_ge_90f"] for s in seasons.values()) == pytest.approx(hub["normal_year"]["days_max_ge_90f"], abs=0.3)
     assert hub["normal_year"]["pct_days_max_ge_90f"] == round(
         100 * hub["normal_year"]["days_max_ge_90f"] / hub["normal_year"]["days"], 1)
+
+
+def test_get_hub_risk_two_criteria():
+    out = ok("get_hub_risk", hub_ids=["kansas_city"])
+    assert set(out["criteria_definitions"]) == {"risk", "investment_profitability"}
+    hub = out["hubs"][0]
+    risk, invest = hub["criteria"]["risk"], hub["criteria"]["investment_profitability"]
+    assert risk["value"] == hub["eai_total"] and risk["calculation"].endswith(f"= {risk['value']:.2f} closure days per year")
+    assert invest["value"] == hub["ips_max"] and invest["best_group"] == hub["top_investment_group"]
+    assert invest["calculation"].endswith(f"= {invest['value']:.2f}")
+    assert risk["top_group"] == "flood" and invest["best_group"] == "severe_storms"   # the two criteria can differ

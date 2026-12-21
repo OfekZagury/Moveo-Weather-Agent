@@ -171,11 +171,25 @@ def rank_hubs(by, group="all", region=None, level="hub", order="desc", low_confi
         r["rank"] = i
     out = {"data_through": data_through(), "by": by, "group": group, "level": level, "order": order,
            "ranking": ranked}
+    criterion = _criterion(by, group)
+    if criterion:
+        out["criterion"] = criterion
     if level == "region":
         out["note"] = "Region value = average over the region's hubs (regions have different numbers of hubs)."
     if missing:
         out["note_missing"] = f"{len(missing)} entries have no value for {by!r} (e.g. no events in 30 years)."
     return out
+
+
+def _criterion(by, group):
+    """Name, unit and formula of the criterion a ranking uses (risk factor or investment profitability)."""
+    key = {"eai": "risk", "ips": "investment_profitability"}.get(by)
+    if not key:
+        return None
+    d = hubs_doc()["criteria"][key]
+    if group == "all":
+        return {"name": d["name"], "unit": d["unit"], "formula": d["formula"]}
+    return {"name": f"{d['name']} ({group} only)", "unit": d["unit"], "formula": d["group_formula"]}
 
 
 # ------------------------------------------------------------------ 3. get_hub_risk
@@ -191,11 +205,14 @@ def get_hub_risk(hub_ids, groups=None):
         by_group = {g: {**v, "closure_days_avoided_per_year": _round(v["eai"] - v["eai_after_fix"])}
                     for g, v in s["by_group"].items() if not groups or g in groups}
         out.append({"hub_id": h["id"], "city": h["city"], "state": h["state"], "region": h["region"],
-                     "importance": h["importance"], "eai_total": s["eai_total"], "ips_max": s["ips_max"],
+                     "importance": h["importance"], "criteria": h["criteria"],
+                     "eai_total": s["eai_total"], "ips_max": s["ips_max"],
                      "top_investment_group": s["top_investment_group"], "by_group": by_group,
                      "justification": h["justification"]})
-    return {"data_through": data_through(), "units": {"eai": "expected closure days per year",
-            "ips": "investment priority score (relative, no unit)"}, "hubs": out}
+    return {"data_through": data_through(), "criteria_definitions": hubs_doc()["criteria"],
+            "units": {"eai": "risk factor: expected closure days per year",
+                      "ips": "investment profitability: relative score, no unit (not a dollar return)"},
+            "hubs": out}
 
 
 # ------------------------------------------------------------------ 4. get_hazard_history
@@ -426,8 +443,9 @@ def tool_definitions():
          "input_schema": _obj({"name": {"type": "string", "description": "City, hub id or 2-letter state"},
                                "region": region})},
         {"name": "rank_hubs",
-         "description": "Rank hubs (or regions) by a stored score. 'eai' = expected closure days per year (risk), "
-                        "'ips' = investment priority score. annual_probability, severe_return_period_years, "
+         "description": "Rank hubs (or regions) by a stored score. The two hub criteria: 'eai' = risk factor "
+                        "(expected closure days per year), 'ips' = investment profitability (best fix's value for "
+                        "its cost and time). The result names the criterion and its formula. annual_probability, severe_return_period_years, "
                         "trend_ratio (last 10 years / 30-year EAI, >1 = rising), share_of_total and eai_after_fix "
                         "need a hazard group. group='all' uses hub totals. level='region' averages the hubs of "
                         "each region. order='asc' for least exposed.",
@@ -441,7 +459,9 @@ def tool_definitions():
                                                                  "the low-confidence flag. Needs a group."},
                                "top_n": {"type": "integer"}}, required=["by"])},
         {"name": "get_hub_risk",
-         "description": "All stored scores for one or more hubs: totals, and per hazard group EAI, IPS, annual "
+         "description": "All stored scores for one or more hubs: the two criteria (risk factor and investment "
+                        "profitability, each with its value, driving hazard group and the hub's calculation with "
+                        "its numbers, plus the formulas), totals, and per hazard group EAI, IPS, annual "
                         "probability, return periods, trend, share of total, EAI after fix, recommended fix, cost "
                         "and time tiers, low-confidence flag, plus the code-written justification text and top "
                         "event ids. Use it for comparisons, 'why' questions and investment questions.",

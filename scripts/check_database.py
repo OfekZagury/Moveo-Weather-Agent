@@ -106,6 +106,24 @@ def check_scores(rep, hubs, by_hub_group):
         rep.check("shares sum to 1", abs(shares - 1) <= 0.03 if total else shares == 0, f"{hid}: {shares:.2f}")
         best = max(B.GROUPS, key=lambda g: s["by_group"][g]["ips"])
         rep.check("top investment group = highest IPS", s["top_investment_group"] == best, hid)
+        # The two criteria: values match the scores, and each written calculation gives its value
+        crit = h["criteria"]
+        risk, inv = crit["risk"], crit["investment_profitability"]
+        all_closure = sum(e["closure_days"] for g in B.GROUPS for e in by_hub_group[(hid, g)])
+        rep.check("risk factor = hub EAI", risk["value"] == s["eai_total"], hid)
+        rep.check("risk factor top group = highest EAI",
+                  risk["top_group"] == max(B.GROUPS, key=lambda g: s["by_group"][g]["eai"]), hid)
+        rep.check("risk factor calculation", risk["calculation"].startswith(f"{all_closure} closure days") and
+                  rep.close(risk["value"], all_closure / B.N_YEARS), f"{hid}: {risk['calculation']}")
+        g_best = inv["best_group"]
+        best_closure = sum(e["closure_days"] for e in by_hub_group[(hid, g_best)])
+        _, avoid, cost, time_ = B.FIXES[g_best]
+        rep.check("investment profitability = highest IPS",
+                  inv["value"] == s["ips_max"] and g_best == s["top_investment_group"], hid)
+        rep.check("investment profitability calculation",
+                  f"({best_closure} closure days" in inv["calculation"] and
+                  rep.close(inv["value"], best_closure / B.N_YEARS * avoid * h["importance"] / (cost * time_)),
+                  f"{hid}: {inv['calculation']}")
         hub_events = [e for g in B.GROUPS for e in by_hub_group[(hid, g)]]
         top3 = sorted(hub_events, key=lambda e: -e["closure_days"])[:3]
         just = h["justification"]["top_event_ids"]

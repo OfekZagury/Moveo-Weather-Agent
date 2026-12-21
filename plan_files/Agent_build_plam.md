@@ -44,7 +44,7 @@ Shared enums:
 
 ### 2. rank_hubs
 - Inputs: `by` (`eai`, `ips`, `annual_probability`, `severe_return_period_years`, `trend_ratio`, `share_of_total`, `eai_after_fix`), `group?` (a group, or `all` = totals), `region?`, `level?` (`hub` / `region`), `order?` (`desc` / `asc`), `low_confidence?` (true / false), `top_n?` (default 15)
-- Returns: hubs (or regions) sorted by the chosen score, with the score, the hub's EAI, and the `low_confidence` flag
+- Returns: hubs (or regions) sorted by the chosen score, with the score, the hub's EAI, and the `low_confidence` flag. For `eai` / `ips` also the `criterion` (name: risk factor / investment profitability, unit, formula)
 - Source: `hubs.json`: filter by `region` and `low_confidence`, sort by `scores.by_group[group][by]` (or `eai_total` / `ips_max` when `group` = `all`)
 - Fix without a new tool:
   * `by` takes any stored score, not only EAI / IPS → "Which hubs are most likely to get a hurricane in a year?" (`annual_probability`), "Where is risk rising fastest?" (`trend_ratio`)
@@ -55,7 +55,7 @@ Shared enums:
 
 ### 3. get_hub_risk
 - Inputs: `hub_ids[]`, `groups?[]`
-- Returns: per hub: totals, and per group all stored scores (EAI, IPS, probability, return periods, trend, share of total, EAI after fix, fix, cost tier, time tier, low confidence), plus the justification text and top event ids
+- Returns: per hub: the two criteria (risk factor, investment profitability: value, driving group, calculation with the hub's numbers) and their definitions, totals, and per group all stored scores (EAI, IPS, probability, return periods, trend, share of total, EAI after fix, fix, cost tier, time tier, low confidence), plus the justification text and top event ids
 - Source: `hubs.json` hub records, cut to the requested groups
 - Fix without a new tool:
   * Takes several hubs → comparisons ("Compare Miami and Houston")
@@ -159,7 +159,7 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 | `scripts/build_database.py` | **Done.** Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
 | `scripts/check_database.py` | **Done.** Checks the built files: recomputes every stored number from its inputs, checks every threshold day and Storm Events record is inside an event, and compares 44 known storms (results in Weather_data_plan.md) |
 | `scripts/check_alerts.py` | Later: compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
-| `agent/api.py` | **Done.** FastAPI app: `POST /api/chat`, `GET /api/health`, `GET /api/hubs` |
+| `agent/api.py` | **Done.** FastAPI app: `POST /api/chat`, `GET /api/health`, `GET /api/hubs`, `GET /api/criteria` (the two criteria and their formulas) |
 | `agent/tools.py` | **Done.** The 7 tools |
 | `agent/prompt.py` | **Done.** The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `data/agent_examples.json` |
 | `agent/agent.py` | **Done.** The agent loop: LLM on OpenRouter + tools, final answer in a JSON schema |

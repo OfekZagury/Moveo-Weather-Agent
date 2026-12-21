@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { BarChart3, MessageCircle, RotateCcw, TriangleAlert } from "lucide-react"
+import { BookOpen, MessageCircle, RotateCcw, TriangleAlert } from "lucide-react"
 import { AnalyzingIndicator } from "@/components/AnalyzingIndicator"
 import { AssistantMessage } from "@/components/AssistantMessage"
 import { Composer } from "@/components/Composer"
 import { EmptyState } from "@/components/EmptyState"
-import { HubRanking } from "@/components/HubRanking"
+import { HowItWorks } from "@/components/HowItWorks"
 import { Sidebar } from "@/components/Sidebar"
 import { Button } from "@/components/ui/button"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -28,7 +28,7 @@ interface ChatError {
 export default function App() {
   const store = useConversations()
   const { active, conversations } = store
-  const [tab, setTab] = useState<"chat" | "ranking">("chat")
+  const [tab, setTab] = useState<"chat" | "how">("chat")
   const [pending, setPending] = useState<Pending | null>(null)
   const [error, setError] = useState<ChatError | null>(null)
   const [health, setHealth] = useState<Health | null>(null)
@@ -145,13 +145,13 @@ export default function App() {
         <main className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-14 shrink-0 items-center gap-3 border-b px-5">
             <div className="min-w-0 flex-1 truncate text-sm font-medium">
-              {tab === "ranking" ? "Hub ranking" : (active?.title ?? "New conversation")}
+              {tab === "how" ? "How it works" : (active?.title ?? "New conversation")}
             </div>
             <div className="flex gap-1 rounded-lg bg-muted p-1">
               {(
                 [
                   ["chat", "Chat", MessageCircle],
-                  ["ranking", "Hub ranking", BarChart3],
+                  ["how", "How it works", BookOpen],
                 ] as const
               ).map(([key, label, Icon]) => (
                 <button
@@ -179,10 +179,10 @@ export default function App() {
             </div>
           )}
 
-          {tab === "ranking" ? (
+          {tab === "how" ? (
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-              <div className="mx-auto max-w-5xl">
-                <HubRanking onAsk={(q) => ask(q)} />
+              <div className="mx-auto max-w-4xl">
+                <HowItWorks />
               </div>
             </div>
           ) : (
@@ -205,6 +205,7 @@ export default function App() {
                           id={m.id}
                           response={m.response}
                           onFollowUp={(q) => ask(q)}
+                          onExplain={() => setTab("how")}
                           followUpsDisabled={!!pending}
                           speaking={speech.speakingId === m.id}
                           onSpeak={() => speech.speak(m.id, m.content)}

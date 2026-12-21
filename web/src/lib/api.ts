@@ -28,6 +28,40 @@ export interface ToolCall {
   name: string
   input: Record<string, unknown>
   is_error: boolean
+  ranking?: Ranking | null // rank_hubs only; missing in conversations saved before it was added
+}
+
+export type RankField =
+  | "eai"
+  | "ips"
+  | "annual_probability"
+  | "severe_return_period_years"
+  | "trend_ratio"
+  | "share_of_total"
+  | "eai_after_fix"
+
+export interface RankingRow {
+  rank: number
+  region: string
+  value: number | null
+  // hub rows
+  hub_id?: string
+  hub?: HubSummary
+  low_confidence?: boolean | null
+  // region rows
+  hub_count?: number
+}
+
+/** The result of one rank_hubs call. */
+export interface Ranking {
+  by: RankField
+  group: HazardGroup | "all"
+  level: "hub" | "region"
+  order: "desc" | "asc"
+  region: string | null // set when only one region was ranked
+  criterion?: RankingCriterion | null // set when ranked by eai (risk factor) or ips (investment profitability)
+  criteria?: CriteriaDefinitions // missing in conversations saved before it was added
+  rows: RankingRow[]
 }
 
 export interface ChatResponse {
@@ -47,6 +81,48 @@ export interface Health {
   data_through: string | null
 }
 
+/** The two criteria every hub is judged on (definitions from hubs.json "criteria"). */
+export type CriterionKey = "risk" | "investment_profitability"
+
+export interface CriterionDefinition {
+  name: string
+  also_called: string
+  unit: string
+  formula: string
+  group_formula: string
+  meaning: string
+  closure_days?: string
+}
+export type CriteriaDefinitions = Record<CriterionKey, CriterionDefinition>
+
+export interface RankingCriterion {
+  name: string
+  unit: string
+  formula: string
+}
+
+/** One hub's values for the two criteria, with the calculation written out with its own numbers. */
+export interface HubCriteria {
+  risk: { value: number; unit: string; top_group: HazardGroup; calculation: string }
+  investment_profitability: {
+    value: number
+    unit: string
+    best_group: HazardGroup
+    fix: string
+    calculation: string
+    by_group: Record<HazardGroup, number>
+  }
+}
+
+export interface GroupScore {
+  eai: number
+  ips: number
+  fix: string
+  avoidable_share: number
+  cost_tier: number
+  time_tier: number
+}
+
 export interface HubSummary {
   id: string
   city: string
@@ -58,6 +134,8 @@ export interface HubSummary {
   top_risk_group: HazardGroup | null
   top_investment_group: HazardGroup | null
   eai_by_group: Record<HazardGroup, number>
+  by_group?: Record<HazardGroup, GroupScore>
+  criteria?: HubCriteria | null
 }
 
 export interface ApiMessage {
@@ -134,3 +212,4 @@ export function sendChat(conversationId: string, messages: ApiMessage[]): Promis
 
 export const getHealth = () => request<Health>("/api/health")
 export const getHubs = () => request<HubSummary[]>("/api/hubs")
+export const getCriteria = () => request<CriteriaDefinitions>("/api/criteria")

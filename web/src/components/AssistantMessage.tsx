@@ -10,6 +10,7 @@ import {
   Volume2,
   Wrench,
 } from "lucide-react"
+import { RankingTable } from "@/components/RankingTable"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -32,14 +33,27 @@ interface Props {
   id: string
   response: ChatResponse
   onFollowUp: (question: string) => void
+  onExplain: () => void
   followUpsDisabled: boolean
   speaking: boolean
   onSpeak: () => void
   onStopSpeaking: () => void
 }
 
-export function AssistantMessage({ response, onFollowUp, followUpsDisabled, speaking, onSpeak, onStopSpeaking }: Props) {
+export function AssistantMessage({
+  response,
+  onFollowUp,
+  onExplain,
+  followUpsDisabled,
+  speaking,
+  onSpeak,
+  onStopSpeaking,
+}: Props) {
   const { answer, tool_calls: toolCalls } = response
+  // One table per ranking; the model sometimes repeats the same call
+  const rankings = [
+    ...new Map(toolCalls.flatMap((c) => (c.ranking ? [[JSON.stringify(c.ranking), c.ranking] as const] : []))).values(),
+  ]
   const [toolsOpen, setToolsOpen] = useState(false)
 
   return (
@@ -62,6 +76,8 @@ export function AssistantMessage({ response, onFollowUp, followUpsDisabled, spea
         <div className="markdown prose prose-sm prose-neutral max-w-none">
           <Markdown remarkPlugins={[remarkGfm]}>{answer.answer}</Markdown>
         </div>
+
+        {rankings.length > 0 && <RankingTable rankings={rankings} onExplain={onExplain} />}
 
         {answer.key_figures.length > 0 && (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

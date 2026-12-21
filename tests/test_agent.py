@@ -8,6 +8,7 @@ from fastapi import HTTPException
 
 from agent import agent as A
 from agent import api, config
+from agent.tools import run_tool
 
 ANSWER = {"answer": "Minneapolis ranks first.", "hubs": ["minneapolis"], "hazard_groups": ["winter"],
           "key_figures": [{"label": "Winter EAI", "value": "20.7 days/yr"}], "caveats": ["c"],
@@ -182,6 +183,35 @@ def test_api_trims_long_history(monkeypatch):
     assert history[0]["role"] == "user" and history[-1]["content"] == "m100"
     assert resp.conversation_id and resp.answer_format == "json"
     assert not hasattr(resp.tool_calls[0], "result")       # full tool results are not sent to the browser
+
+
+def test_api_sends_rankings_for_the_chat_table(monkeypatch):
+    def tool_call(name, args):
+        result, is_error = run_tool(name, args)
+        return {"name": name, "input": args, "is_error": is_error, "result": json.dumps(result)}
+
+    calls = [tool_call("rank_hubs", {"by": "eai", "region": "Midwest", "top_n": 2}),
+             tool_call("rank_hubs", {"by": "eai", "level": "region"}),
+             tool_call("rank_hubs", {"by": "trend_ratio"}),                                       # error: needs a group
+             tool_call("rank_hubs", {"by": "eai", "group": "flood", "low_confidence": True}),     # no hubs match
+             tool_call("find_hubs", {})]
+    resp, _ = chat([{"role": "user", "content": "rank"}], monkeypatch,
+                   result={"answer": ANSWER, "tool_calls": calls, "model": "m", "usage": {}, "answer_format": "json"})
+    hubs, regions, *others = [c.ranking for c in resp.tool_calls]
+    assert hubs["region"] == "Midwest" and [r["rank"] for r in hubs["rows"]] == [1, 2]
+    top = hubs["rows"][0]
+    assert top["hub"]["id"] == top["hub_id"] and top["hub"]["eai_total"] == top["value"]
+    assert len(regions["rows"]) == 4 and "hub" not in regions["rows"][0]
+    assert hubs["criterion"]["name"] == "Risk factor" and set(hubs["criteria"]) == {"risk", "investment_profitability"}
+    assert others == [None, None, None]
+
+
+def test_api_hubs_and_criteria():
+    hubs = api.hubs()
+    assert all(h["criteria"]["risk"]["value"] == h["eai_total"] for h in hubs)
+    assert all(h["criteria"]["investment_profitability"]["value"] == h["ips_max"] for h in hubs)
+    assert set(hubs[0]["by_group"]["flood"]) == {"eai", "ips", "fix", "avoidable_share", "cost_tier", "time_tier"}
+    assert api.criteria()["risk"]["name"] == "Risk factor"
 
 
 def test_api_last_message_must_be_user(monkeypatch):

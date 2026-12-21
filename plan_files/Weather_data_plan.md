@@ -183,6 +183,12 @@ The score has 2 factors, both calculated per hub and per hazard group from the 1
 
 Both factors use the hazard rates (EAI is part of IPS). All scoring is deterministic: the same data always gives the same result.
 
+**Two criteria per hub.** Each hub is presented on two separate criteria, never merged into one score:
+1. **Risk factor** = hub EAI = closure days of all events in 1996–2025 ÷ 30 years (sum of the 5 groups). How exposed the hub is
+2. **Investment profitability** = the hub's highest group IPS. How much the best fix is worth for its cost and time. Relative, no unit, not a dollar return. Its group is "invest first in"
+
+`hubs.json` stores the definitions and formulas in a top-level `criteria` block, and each hub has its own `criteria` block: value, driving group (and fix), and the calculation written out with the hub's numbers (e.g. "701 closure days in 1996-2025 / 30 years = 23.37"). `check_database.py` checks that each calculation gives its stored value.
+
 ### Step 0: From disruption days to events
 - **Event**: consecutive disruption days of the same hazard group at a hub. Days 1 day apart are merged into one event. Event records (Storm Events) use their `begin` to `end` dates
 - **Duration (D)**: the number of days in the event. Measured from each hub's own data, so it differs by location

@@ -9,6 +9,8 @@ Implements the KPI logic in plan_files/Weather_data_plan.md:
   Step 0: disruption days -> events (duration, severity tier, recovery days, closure days)
   Factor 1: EAI = closure days / 30 years, per hazard group and per hub
   Factor 2: IPS = EAI x avoidable share x importance / (cost tier x time tier)
+  Each hub gets two separate criteria (hubs.json "criteria"): the risk factor (total EAI) and the
+  investment profitability (highest group IPS), each with its formula and the hub's own calculation.
 Deterministic: the same raw data always gives the same output.
 """
 import json
@@ -63,6 +65,34 @@ FIXES = {
     "extreme_heat": ("Backup generator, cooling for staff", 0.8, 1, 1),
 }
 COST_TIERS = {1: "under $100k", 2: "$100k-$1M", 3: "over $1M"}
+
+# --- The two criteria shown for every hub (definitions stored at the top of hubs.json) ---
+CRITERIA = {
+    "risk": {
+        "name": "Risk factor",
+        "also_called": "EAI (Expected Annual Impact)",
+        "field": "scores.eai_total",
+        "unit": "expected closure days per year",
+        "formula": "Risk factor = closure days of all weather events in 1996-2025 (5 hazard groups) / 30 years",
+        "group_formula": "Group risk factor (group EAI) = closure days of the group's events in 1996-2025 / 30 years; "
+                         "the hub's risk factor is the sum of its 5 groups",
+        "closure_days": "Closure days of an event = event days + recovery days (by hazard group and severity)",
+        "meaning": "How many days a year weather is expected to close the hub. Higher = more exposed.",
+    },
+    "investment_profitability": {
+        "name": "Investment profitability",
+        "also_called": "IPS (Investment Priority Score)",
+        "field": "scores.ips_max",
+        "unit": "relative score, no unit (not a dollar return)",
+        "formula": "Investment profitability = the highest, over the 5 hazard groups, of: group risk factor x "
+                   "avoidable share x hub importance / (cost tier x time tier)",
+        "group_formula": "Group investment profitability (group IPS) = group risk factor x avoidable share x "
+                         "hub importance / (cost tier x time tier)",
+        "meaning": "How much closure time the best fix at this hub avoids for its cost and time, weighted by "
+                   "how important the hub is. Higher = invest sooner. The hazard group with the highest value "
+                   "is where to invest first.",
+    },
+}
 TIME_TIERS = {1: "under 3 months", 2: "3-12 months", 3: "over 12 months"}
 LOW_CONFIDENCE_EVENTS = 3
 DESCRIPTION_CHARS = 300
@@ -322,14 +352,43 @@ def hub_scores(hub, events_by_group):
             "top_investment_group": best_ips, "by_group": ordered}
 
 
+def hub_criteria(hub, scores, events):
+    """The hub's two criteria: value, the hazard group behind it, and the calculation with the hub's numbers."""
+    closure = {g: sum(e["closure_days"] for e in events if e["group"] == g) for g in GROUPS}
+    bg = scores["by_group"]
+    top_risk = max(GROUPS, key=lambda g: bg[g]["eai"])
+    g = scores["top_investment_group"]
+    s = bg[g]
+    return {
+        "risk": {
+            "value": scores["eai_total"],
+            "unit": CRITERIA["risk"]["unit"],
+            "top_group": top_risk,
+            "calculation": f"{sum(closure.values())} closure days in 1996-2025 / {N_YEARS} years = "
+                           f"{scores['eai_total']:.2f} closure days per year",
+            "by_group_calculation": {gr: f"{closure[gr]} / {N_YEARS} = {bg[gr]['eai']:.2f}" for gr in GROUPS},
+        },
+        "investment_profitability": {
+            "value": scores["ips_max"],
+            "unit": CRITERIA["investment_profitability"]["unit"],
+            "best_group": g,
+            "fix": s["fix"],
+            "calculation": f"{GROUP_LABELS[g]}: ({closure[g]} closure days / {N_YEARS} years) x "
+                           f"{s['avoidable_share']} avoidable x importance {hub['importance']} / "
+                           f"(cost tier {s['cost_tier']} x time tier {s['time_tier']}) = {scores['ips_max']:.2f}",
+            "by_group": {gr: bg[gr]["ips"] for gr in GROUPS},
+        },
+    }
+
+
 def justification(hub, scores, events):
     bg = scores["by_group"]
     ranked = sorted(GROUPS, key=lambda g: -bg[g]["eai"])
     top, second = ranked[0], ranked[1]
     t = bg[top]
     top_events = sorted(events, key=lambda e: (-e["closure_days"], e["start"]))[:3]
-    parts = [f"{hub['city']} is expected to be closed by weather about {scores['eai_total']:.1f} days a year "
-             f"(based on 1996-2025)."]
+    parts = [f"Risk factor {scores['eai_total']:.2f}: {hub['city']} is expected to be closed by weather about "
+             f"{scores['eai_total']:.1f} days a year (based on 1996-2025)."]
     if t["eai"] > 0:
         rp = f", about 1 in {t['return_period_years']:.1f} years" if t["return_period_years"] else ""
         parts.append(f"The main driver is {GROUP_LABELS[top].lower()} ({t['share_of_total']:.0%} of the total, "
@@ -353,7 +412,8 @@ def justification(hub, scores, events):
     s = bg[g]
     if s["ips"] > 0:
         avoided = s["eai"] - s["eai_after_fix"]
-        investment = (f"Best investment: {s['fix'].lower()} against {GROUP_LABELS[g].lower()} (IPS {s['ips']:.2f}). "
+        investment = (f"Investment profitability {s['ips']:.2f}: the best investment is {s['fix'].lower()} "
+                      f"against {GROUP_LABELS[g].lower()}. "
                       f"It could avoid about {avoided:.1f} of {s['eai']:.1f} closure days a year "
                       f"({s['avoidable_share']:.0%} avoidable share). Cost tier {s['cost_tier']} "
                       f"({COST_TIERS[s['cost_tier']]}), time tier {s['time_tier']} ({TIME_TIERS[s['time_tier']]}). "
@@ -446,6 +506,7 @@ def main():
         hub_events = [e for g in GROUPS for e in events_by_group[g]]
         scores = hub_scores(hub, events_by_group)
         hub["scores"] = scores
+        hub["criteria"] = hub_criteria(hub, scores, hub_events)
         hub["justification"] = justification(hub, scores, hub_events)
         all_events.extend(hub_events)
 
@@ -470,6 +531,7 @@ def main():
 
     stamp = {"last_update": today, "data_through": DATA_THROUGH}
     hubs_doc.update(stamp)
+    hubs_doc["criteria"] = CRITERIA
     write_json(DATA / "hubs.json", hubs_doc)
     write_json(DATA / "hazard_years.json", {**stamp, "hubs": hazard_years}, compact=True)
     all_events.sort(key=lambda e: (e["hub_id"], e["start"], e["group"]))
