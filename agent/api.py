@@ -73,8 +73,15 @@ def health():
 
 @app.get("/api/hubs")
 def hubs():
-    return [{"id": h["id"], "city": h["city"], "state": h["state"], "region": h["region"],
-             "eai_total": h.get("scores", {}).get("eai_total")} for h in hubs_doc()["hubs"]]
+    out = []
+    for h in hubs_doc()["hubs"]:
+        s = h.get("scores", {})
+        out.append({"id": h["id"], "city": h["city"], "state": h["state"], "region": h["region"],
+                    "importance": h["importance"], "eai_total": s.get("eai_total"), "ips_max": s.get("ips_max"),
+                    "top_risk_group": h.get("justification", {}).get("top_risk_group"),
+                    "top_investment_group": s.get("top_investment_group"),
+                    "eai_by_group": {g: v["eai"] for g, v in s.get("by_group", {}).items()}})
+    return sorted(out, key=lambda h: -(h["eai_total"] or 0))
 
 
 @app.post("/api/chat", response_model=ChatResponse)

@@ -97,8 +97,8 @@ Shared enums:
 - Use only for thresholds not stored in `weather_monthly.json` (e.g. "days above 100°F") or dates after `data_through`. `to_date` must be at least 5 days before today (Open-Meteo delay)
 
 ### Not agent tools (run as code)
-- Updating the scores = the offline ingest script. It downloads ~342 MB of Storm Events files and processes 30 years of data: too heavy for a request on Vercel, so it runs locally or on a schedule (e.g. a monthly GitHub Action) and saves the new JSON files
-- The risk-change alert is part of the ingest script: it compares new scores to the previous ones and calls the webhook when a change is above a set amount
+- Updating the scores = the offline ingest scripts (~342 MB of Storm Events files, 30 years of data), run locally. No scheduled data updates: the project is used once, this week (decided 2026-12-21), so the stored data stays at 1996–2025
+- The risk-change webhook alert: compares new scores to the previous ones and calls the webhook when a change is above a set amount. To be designed later
 
 ### Agent system prompt
 Fixed content, the same for every question, so it goes in the prompt and not in a tool:
@@ -141,7 +141,7 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
   * Each turn: `POST /api/chat {conversation_id, messages}` with the last ~20 turns; the frontend appends the answer and saves
   * Follow-ups ("and Chicago?") work from the text of earlier turns; the agent calls the tools again
   * Later, if chats must be shared or used on several devices: Postgres or Redis from the Vercel marketplace, tables `conversations` / `messages`, endpoints `GET/POST /api/conversations`, `GET /api/conversations/{id}`, and sign-in
-- Scheduled ingest and alert: a monthly GitHub Action runs the ingest scripts, commits the new JSON files (Vercel redeploys) and runs the alert check
+- No scheduled ingest (one-time use this week). Webhook alert: to be designed later
 
 ## Folder layout
 - `plan_files/`: the plan markdown files
@@ -158,7 +158,7 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 | `scripts/fetch_storm_events.py` | **Done.** Streams the 30 yearly Storm Events files (newest version of each, ~342 MB, not saved), keeps only the planned event types in the hubs' counties and zones, plus tornadoes whose path passes within 10 mi. Dates from `BEGIN_YEARMONTH` + `BEGIN_DAY`. Saves `data/raw/storm_events/<year>.json` (local cache, not committed) |
 | `scripts/build_database.py` | **Done.** Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
 | `scripts/check_database.py` | **Done.** Checks the built files: recomputes every stored number from its inputs, checks every threshold day and Storm Events record is inside an event, and compares 44 known storms (results in Weather_data_plan.md) |
-| `scripts/check_alerts.py` | Compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
+| `scripts/check_alerts.py` | Later: compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
 | `agent/api.py` | **Done.** FastAPI app: `POST /api/chat`, `GET /api/health`, `GET /api/hubs` |
 | `agent/tools.py` | **Done.** The 7 tools |
 | `agent/prompt.py` | **Done.** The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `data/agent_examples.json` |
