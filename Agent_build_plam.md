@@ -39,12 +39,10 @@ City: str, risk: float, risk_justification: str, usual_conditions_summary: str, 
 * Consider updating risk rank (and justification) daily or hourly
 
 ## Tech Stack
-- Deployment: Vercel / azure
+- Deployment: Vercel
 - Python agent: langgraph / langchain / ...
-- Chatbot framework: Flask / FastApi
-- Database: Neon Postgres / MongoDB / JSON Static files
-- Caching: Redis
-- Queue: RabbitMQ
+- Chatbot framework: FastApi
+- Database: SQLite / JSON Static files
 
 # Weather Data and questions
 - What are the different weather conditions, and which of them require caring and should trigger investments
@@ -79,6 +77,4 @@ How should the ranking be done, what logic can be used, take these points into c
 - Select tech stacks for each point
 - Plan architecture: 
 1. DataBase
-2. Caching
-3. Agent toools
-4. services and networking between them
+2. Agent toools

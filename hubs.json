@@ -1,0 +1,21 @@
+{
+  "description": "MVP hub list: 15 main US cities used as distribution hubs. Each hub is measured at its city-center coordinates (no exact hub sites).",
+  "region_source": "US Census Bureau regions and divisions",
+  "hubs": [
+    {"id": "chicago",      "city": "Chicago",      "state": "IL", "lat": 41.8781, "lon": -87.6298,  "region": "Midwest",   "division": "East North Central", "timezone": "America/Chicago"},
+    {"id": "minneapolis",  "city": "Minneapolis",  "state": "MN", "lat": 44.9778, "lon": -93.2650,  "region": "Midwest",   "division": "West North Central", "timezone": "America/Chicago"},
+    {"id": "detroit",      "city": "Detroit",      "state": "MI", "lat": 42.3314, "lon": -83.0458,  "region": "Midwest",   "division": "East North Central", "timezone": "America/Detroit"},
+    {"id": "indianapolis", "city": "Indianapolis", "state": "IN", "lat": 39.7684, "lon": -86.1581,  "region": "Midwest",   "division": "East North Central", "timezone": "America/Indiana/Indianapolis"},
+    {"id": "kansas_city",  "city": "Kansas City",  "state": "MO", "lat": 39.0997, "lon": -94.5786,  "region": "Midwest",   "division": "West North Central", "timezone": "America/Chicago"},
+    {"id": "st_louis",     "city": "St. Louis",    "state": "MO", "lat": 38.6270, "lon": -90.1994,  "region": "Midwest",   "division": "West North Central", "timezone": "America/Chicago"},
+    {"id": "new_york",     "city": "New York",     "state": "NY", "lat": 40.7128, "lon": -74.0060,  "region": "Northeast", "division": "Middle Atlantic",    "timezone": "America/New_York"},
+    {"id": "atlanta",      "city": "Atlanta",      "state": "GA", "lat": 33.7490, "lon": -84.3880,  "region": "South",     "division": "South Atlantic",     "timezone": "America/New_York"},
+    {"id": "miami",        "city": "Miami",        "state": "FL", "lat": 25.7617, "lon": -80.1918,  "region": "South",     "division": "South Atlantic",     "timezone": "America/New_York"},
+    {"id": "memphis",      "city": "Memphis",      "state": "TN", "lat": 35.1495, "lon": -90.0490,  "region": "South",     "division": "East South Central", "timezone": "America/Chicago"},
+    {"id": "houston",      "city": "Houston",      "state": "TX", "lat": 29.7604, "lon": -95.3698,  "region": "South",     "division": "West South Central", "timezone": "America/Chicago"},
+    {"id": "dallas",       "city": "Dallas",       "state": "TX", "lat": 32.7767, "lon": -96.7970,  "region": "South",     "division": "West South Central", "timezone": "America/Chicago"},
+    {"id": "denver",       "city": "Denver",       "state": "CO", "lat": 39.7392, "lon": -104.9903, "region": "West",      "division": "Mountain",           "timezone": "America/Denver"},
+    {"id": "phoenix",      "city": "Phoenix",      "state": "AZ", "lat": 33.4484, "lon": -112.0740, "region": "West",      "division": "Mountain",           "timezone": "America/Phoenix"},
+    {"id": "los_angeles",  "city": "Los Angeles",  "state": "CA", "lat": 34.0522, "lon": -118.2437, "region": "West",      "division": "Pacific",            "timezone": "America/Los_Angeles"}
+  ]
+}
