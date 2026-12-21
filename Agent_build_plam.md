@@ -97,7 +97,7 @@ Shared enums:
 - Use only for thresholds not stored in `weather_monthly.json` (e.g. "days above 100°F") or dates after `data_through`. `to_date` must be at least 5 days before today (Open-Meteo delay)
 
 ### Not agent tools (run as code)
-- Updating the scores = the offline ingest script. It downloads ~400 MB of Storm Events files and processes 30 years of data: too heavy for a request on Vercel, so it runs locally or on a schedule (e.g. a monthly GitHub Action) and saves the new JSON files
+- Updating the scores = the offline ingest script. It downloads ~342 MB of Storm Events files and processes 30 years of data: too heavy for a request on Vercel, so it runs locally or on a schedule (e.g. a monthly GitHub Action) and saves the new JSON files
 - The risk-change alert is part of the ingest script: it compares new scores to the previous ones and calls the webhook when a change is above a set amount
 
 ### Agent system prompt
@@ -123,10 +123,37 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 
 
 ## Tech Stack
-- Deployment: Vercel
-- Python agent: langgraph / langchain / ...
-- Chatbot framework: FastApi
-- Database: SQLite / JSON Static files
+- Deployment: Vercel, one project: the frontend as static files on the CDN, FastAPI as a Python function at `/api`, the JSON files bundled with the function. `ANTHROPIC_API_KEY` set in the Vercel project's environment variables
+- Python agent: **Anthropic Python SDK with the Tool Runner** (`client.beta.messages.tool_runner` + `@beta_tool`)
+  * No graph framework (LangGraph / LangChain): one agent, one loop, 7 tools, no branches or multi-step state
+  * Tools are plain Python functions; `strict: true` on the tools so inputs always match the schema (enums for groups, regions, sort fields)
+  * Final answer in a fixed JSON schema (structured outputs), which covers the "structured output format" requirement
+  * Model: `claude-opus-5-5` at `low` / `medium` effort, to keep chat and voice answers fast
+  * Alternative if a model-agnostic framework is wanted: PydanticAI
+- Backend: FastAPI. `POST /api/chat` runs the agent; the 4 JSON files are loaded into memory at start
+- Frontend: **Vite + React + TypeScript + Tailwind + shadcn/ui** (premium look), calls the API with `fetch`. `react-markdown` for answers with tables
+- Voice: the browser's Web Speech API, `SpeechRecognition` (speech to text) and `speechSynthesis` (reads the answer aloud). No backend change. Works in Chrome, Edge and Safari, not Firefox
+- Database: static JSON files (see "Data the agent has in database")
+- Chat history: kept in the browser (`localStorage`), the backend stays stateless
+  * Per conversation: `{id, title, created_at, updated_at, messages: [{role, content}]}`, title = the first question
+  * Sidebar lists conversations, newest first; "New chat" creates a new `id` with empty `messages`
+  * Each turn: `POST /api/chat {conversation_id, messages}` with the last ~20 turns; the frontend appends the answer and saves
+  * Follow-ups ("and Chicago?") work from the text of earlier turns; the agent calls the tools again
+  * Later, if chats must be shared or used on several devices: Postgres or Redis from the Vercel marketplace, tables `conversations` / `messages`, endpoints `GET/POST /api/conversations`, `GET /api/conversations/{id}`, and sign-in
+- Scheduled ingest and alert: a monthly GitHub Action runs the ingest scripts, commits the new JSON files (Vercel redeploys) and runs the alert check
+
+## Scripts
+| Script | What it does |
+|---|---|
+| `scripts/check_sources.py` | Checks that every planned field can be fetched from both sources (written and run, results in Weather_data_plan.md) |
+| `ingest/fetch_weather.py` | One Open-Meteo request per hub for 1996–2025, waits 65 s between hubs (rate limit). Saves raw daily data to `data/raw/` (local cache, not committed) |
+| `ingest/fetch_storm_events.py` | Downloads the 30 yearly Storm Events files (newest version of each, ~342 MB), unzips them and keeps only rows for the hubs' counties and zones, plus tornadoes within 10 mi. Dates from `BEGIN_YEARMONTH` + `BEGIN_DAY` |
+| `ingest/build_database.py` | Step 0 events, severity tiers, EAI / IPS and all stored fields, justification text. Writes `hubs.json` scores, `hazard_years.json`, `events.json`, `weather_monthly.json` with `last_update` and `data_through` |
+| `ingest/check_alerts.py` | Compares the new scores to the previous ones and calls the webhook when a change is above a set amount |
+| `api/index.py` | FastAPI app: `POST /api/chat` |
+| `agent/tools.py` | The 7 tools |
+| `agent/prompt.py` | The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `agent_examples.json` |
+| `evals/run_evals.py` | Runs a set of questions from `agent_examples.json`, checks which tools were called and the key numbers in the answer |
 
 ## Project Requirements
 - Include some deterministic scoring or ranking logic (not only LLM output)
@@ -136,11 +163,3 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 - Enforce a structured output format (JSON schema) between the LLM and code
 - Include a small evaluation set and a way to run it
 - Clearly communicate assumptions, uncertainty and scoping
-
-## Mission moving on
-- Find what kinds of weather data needed, complete 'Weather Data and questions', 'Weather risk and investment priority'
-- Find weather API
-- Select tech stacks for each point
-- Plan architecture: 
-1. DataBase
-2. Agent toools

@@ -29,7 +29,7 @@ One record per hub, per day, at the hub's coordinates.
 
 | Variable | Unit | Used for |
 |---|---|---|
-| Max / min temperature | °F | Winter (min ≤ 0°F), Extreme heat (max ≥ 110°F) |
+| Max / min temperature | °F | Winter (min ≤ −10°F), Extreme heat (max ≥ 115°F) |
 | Max heat index (apparent temperature) | °F | Extreme heat (≥ 115°F) |
 | Precipitation total | in | Flood (≥ 3" in a day) |
 | Snowfall | in | Winter (≥ 6" in a day), snowfall-day questions (e.g. Denver) |
@@ -101,11 +101,11 @@ Besides the fields above, every event should have, where available:
 
 | # | Hazard group | Includes | How it closes the hub | Absolute disruption threshold (starting assumption) |
 |---|---|---|---|---|
-| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow with gusts ≥ 35 mph (blizzard), or an Ice Storm event recorded in the hub's forecast zone (stands in for ice ≥ 0.25"), or min temperature ≤ 0°F |
+| 1 | Winter | Heavy snow / blizzard, ice storm / freezing rain, extreme cold | Access, roof load, travel bans, power (grid failure), frozen pipes | Snowfall ≥ 6" in a day, or snow with gusts ≥ 35 mph (blizzard), or an Ice Storm event recorded in the hub's forecast zone (stands in for ice ≥ 0.25"), or min temperature ≤ −10°F |
 | 2 | Tropical cyclone | Hurricane, tropical storm | Damage, power, evacuation | A Hurricane or Tropical Storm event (winds ≥ 39 mph) recorded in the hub's forecast zone |
 | 3 | Flood | One hazard with a flood type field: flash / river / coastal (incl. storm surge) | Access, water inside, evacuation (coastal) | Daily precipitation ≥ 3", or a recorded flood event in the hub's area |
 | 4 | Severe storms | Tornado, hail, thunderstorm wind / derecho | Damage, power | Wind gust ≥ 58 mph, or hail ≥ 2", or a tornado (EF1+) within 10 mi |
-| 5 | Extreme heat | Extreme levels only | Power (grid failure / rolling blackouts), unsafe for staff | Max temperature ≥ 110°F, or heat index ≥ 115°F |
+| 5 | Extreme heat | Extreme levels only | Power (grid failure / rolling blackouts), unsafe for staff | Max temperature ≥ 115°F, or heat index ≥ 115°F |
 
 A day that meets a group's threshold counts as one **disruption day** for that group.
 
@@ -140,6 +140,25 @@ Data window for all sources: 1996–2025 (see Weather Data requirements).
 ### How each source is used
 - **Offline ingest script** (run once, then on a schedule): Open-Meteo daily data for each hub + Storm Events files → filtered and calculated per hub → saved to static JSON
 - **Live call at question time** (optional): Open-Meteo for questions on a time range not stored (e.g. "% of days with snowfall in Denver last year")
+
+### Source check results (2026-12-21, `scripts/check_sources.py`)
+Open-Meteo:
+- All 15 hubs return all 6 daily variables with no missing values
+- Full window per hub (1996-01-01 to 2025-12-31): 10,958 days, ~0.5 MB, ~1 s per request
+- `snowfall_sum` comes back in inches when `precipitation_unit=inch` (checked in `daily_units`)
+- Rate limit: a 30-year request counts as many calls. The 3rd full-window request within a minute got HTTP 429 ("Minutely API request limit exceeded"), so the ingest script waits 65 s between hubs (~15 min for 15 hubs)
+- Live call (1 hub, 1 year, 1 variable): 0.4 s, fast enough for `query_live_weather`
+- Model data smooths extremes: Denver averages 46" of snow a year (less than station records), and gusts ≥ 58 mph appear only 0–0.2 days a year. Severe storm wind comes mainly from Storm Events `Thunderstorm Wind` records
+- Example: Denver 2025 had snowfall ≥ 0.1" on 33 of 365 days (9.0%)
+
+Storm Events:
+- All years 1996–2025 are available. The 2025 file was updated 2026-11-19 (complete). Total size for 1996–2025: ~342 MB compressed
+- Format checked on the first 256 KB of the 2024 file (1,605 rows): all planned columns are present, `CZ_TYPE` has both `C` and `Z`
+- `BEGIN_DATE_TIME` has a 2-digit year (e.g. `16-NOV-24 02:30:00`): build dates from `BEGIN_YEARMONTH` + `BEGIN_DAY` / `END_YEARMONTH` + `END_DAY` instead
+- `TOR_F_SCALE` can be `EFU` (rating unknown): not counted as EF1+
+- `DAMAGE_PROPERTY` looks like `0.25K` / `1.50M` and is empty in ~15% of rows (treated as unknown, not 0)
+- Event narratives are short (median 105 characters), so the 300-character cut rarely shortens them; `events.json` is likely ~1–2 MB
+- Not checked yet: how many Hurricane / Tropical Storm / Ice Storm records match the hubs' zones (not in the sample). The first full run of `fetch_storm_events.py` shows it
 
 ### References
 - Open-Meteo: https://open-meteo.com/en/docs/historical-weather-api
@@ -212,7 +231,7 @@ Both factors use the hazard rates (EAI is part of IPS). All scoring is determini
 - Importance = 3: **IPS = 1.5 × 0.5 × 3 ÷ (2 × 2) = 0.56**
 
 ### Points to check after the first run
-- The Winter rule "min temperature ≤ 0°F" may count many days a year in the northern hubs (e.g. Minneapolis), and make cold alone dominate their EAI. If so, consider requiring 2 or more consecutive days, or a lower value (e.g. ≤ −10°F)
+- Checked on 2026-12-21 with `scripts/check_sources.py` (1996–2025 Open-Meteo data): the earlier rules counted too many days. "Min temperature ≤ 0°F" gave Minneapolis 24.5 days a year and Denver 11.7, and "max temperature ≥ 110°F" gave Phoenix 16.7 days a year (its normal summer). Changed to min ≤ −10°F and max ≥ 115°F. Re-check the days per year for every hub after the first full run
 
 
 # Database
