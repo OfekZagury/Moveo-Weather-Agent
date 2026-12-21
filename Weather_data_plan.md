@@ -215,6 +215,156 @@ Both factors use the hazard rates (EAI is part of IPS). All scoring is determini
 - The Winter rule "min temperature ≤ 0°F" may count many days a year in the northern hubs (e.g. Minneapolis), and make cold alone dominate their EAI. If so, consider requiring 2 or more consecutive days, or a lower value (e.g. ≤ −10°F)
 
 
+# Database
+Static JSON files, written by the offline ingest script (see "How each source is used"). The agent only reads them.
+
+| File | What it holds | Expected size |
+|---|---|---|
+| `hubs.json` | Hub details + both factors (per hazard group and total) + justification text + update dates | < 100 KB |
+| `hazard_years.json` | Per hub, per hazard group, per year: events, disruption days, Severe events, closure days | < 500 KB |
+| `events.json` | Disruption events matched to each hub (after Step 0), with a description cut to 300 characters | ~2–3 MB |
+| `weather_monthly.json` | Per hub, per month: day counts and averages from the daily weather | < 1 MB |
+
+Not stored: raw daily weather rows (~165,000) and raw Storm Events records. The ingest script uses them and keeps only the results above.
+
+Hazard group keys in all files: `winter`, `tropical_cyclone`, `flood`, `severe_storms`, `extreme_heat`.
+
+### Update dates (top level of every file)
+- `last_update`: when the ingest script ran
+- `data_through`: the last date covered by the data (e.g. `2025-12-31`). This is the date that tells if the data is out of date
+
+### 1. hubs.json
+Existing hub fields stay as they are. The ingest script adds `scores` and `justification` to each hub:
+```json
+{
+  "id": "houston",
+  "...": "existing fields (city, lat, lon, region, county, zone, interstates, importance)",
+  "scores": {
+    "eai_total": 6.2,
+    "ips_max": 1.1,
+    "by_group": {
+      "flood": {
+        "eai": 2.4,
+        "ips": 1.1,
+        "annual_probability": 0.6,
+        "return_period_years": 1.7,
+        "severe_return_period_years": 5.0,
+        "eai_last_10y": 3.1,
+        "trend_ratio": 1.3,
+        "share_of_total": 0.39,
+        "eai_after_fix": 1.2,
+        "fix": "Flood barriers, raised electrical and equipment, drainage",
+        "cost_tier": 2,
+        "time_tier": 2,
+        "low_confidence": false
+      }
+    }
+  },
+  "justification": {
+    "top_risk_group": "flood",
+    "top_event_ids": ["houston-flood-2017-08-26"],
+    "risk_text": "Houston loses about 6.2 days a year ...",
+    "investment_text": "Best investment: flood barriers and raised electrical ..."
+  }
+}
+```
+- `by_group` has all 5 hazard groups (one shown above)
+- Fields calculated by the ingest script, so the LLM never does the math:
+  * `trend_ratio` = `eai_last_10y` ÷ `eai` (above 1 = rising). null when `eai` = 0
+  * `share_of_total` = `eai` ÷ `eai_total`
+  * `eai_after_fix` = `eai` × (1 − avoidable share of the group)
+  * `fix`, `cost_tier`, `time_tier`: copied from the fixes table in the KPI section
+- `risk_text` and `investment_text` are written by code from the numbers (a fixed template), not by the LLM
+
+### 2. hazard_years.json
+Hub → hazard group → year. All 30 years are listed, also years with 0 events:
+```json
+{
+  "last_update": "2026-12-21",
+  "data_through": "2025-12-31",
+  "hubs": {
+    "houston": {
+      "flood": {
+        "2017": {"events": 3, "disruption_days": 6, "severe_events": 2, "closure_days": 16}
+      }
+    }
+  }
+}
+```
+- Totals over all hazard groups are not stored; they are summed when read
+- From this file: annual probability (years with events > 0 ÷ 30), trend (last 10 years), the most common hazard group of a hub
+
+### 3. events.json
+One record per disruption event (Step 0 of the KPI), from both sources:
+```json
+{
+  "last_update": "2026-12-21",
+  "data_through": "2025-12-31",
+  "events": [
+    {
+      "id": "houston-flood-2017-08-26",
+      "hub_id": "houston",
+      "group": "flood",
+      "type": "river",
+      "start": "2017-08-26",
+      "end": "2017-08-31",
+      "duration_days": 6,
+      "severity": "severe",
+      "recovery_days": 5,
+      "closure_days": 11,
+      "trigger": "Flood event recorded in Harris County",
+      "damage_usd": 1500000,
+      "source": "storm_events",
+      "description": "Up to 300 characters of the Storm Events event narrative ..."
+    }
+  ]
+}
+```
+- `type`: the event type within the group (e.g. flash / river / coastal for flood, tornado / hail / wind for severe storms, snow / ice / cold for winter)
+- `trigger`: which threshold was met, with its value (e.g. "Snowfall 8.2 in", "Max temperature 112°F")
+- `source`: `storm_events` or `open_meteo`. Events found only in the daily weather have `damage_usd` and `description` = null
+- `description`: the event narrative cut to 300 characters. When several records are merged into one event, the narrative of the record with the highest damage is kept
+- Expected about 4,500 events (range 2,000–7,000): 15 hubs × 30 years × ~10 events
+
+### 4. weather_monthly.json
+Hub → list of months, 1996-01 to 2025-12 (15 hubs × 360 months = 5,400 rows):
+```json
+{
+  "last_update": "2026-12-21",
+  "data_through": "2025-12-31",
+  "hubs": {
+    "denver": [
+      {
+        "month": "2025-01",
+        "days": 31,
+        "snow_days": 6,
+        "precip_days": 4,
+        "days_max_ge_90f": 0,
+        "days_min_le_32f": 28,
+        "snowfall_in": 7.4,
+        "precip_in": 0.6,
+        "avg_max_f": 44.1,
+        "avg_min_f": 18.9
+      }
+    ]
+  }
+}
+```
+- `snow_days`: days with snowfall ≥ 0.1" (model data shows tiny "trace" snow on many days, so a minimum is needed)
+- `precip_days`: days with precipitation ≥ 0.1" (rain and melted snow)
+- `days_max_ge_90f` / `days_min_le_32f`: days with max temperature ≥ 90°F / min temperature ≤ 32°F
+- Used for: "% of days with snowfall" (sum of `snow_days` ÷ sum of `days` over the requested months) and the usual-conditions summary (each calendar month averaged over 30 years)
+- Live Open-Meteo call only for other thresholds (e.g. "days above 100°F") or dates after `data_through`
+
+### How the core questions are answered
+| Question | Files used |
+|---|---|
+| Which hubs in the Midwest are most exposed to winter disruption? | `hubs.json`: filter by `region`, sort by `scores.by_group.winter.eai` |
+| Compare Miami and Houston in terms of hurricane and flood exposure | `hubs.json` (`tropical_cyclone` and `flood` scores) + `hazard_years.json` (counts by year) |
+| What percentage of days in Denver last year had snowfall? | `weather_monthly.json`: Denver, 2025 months |
+| Why is the Dallas hub's weather disruption risk high? | `hubs.json` (`justification`, scores by group) + `events.json` (`top_event_ids`) |
+
+
 ## Assumptions taken in the process
 - Hubs: 15 main US cities listed in `hubs.json`, measured at city-center coordinates (no exact hub sites)
 - All hubs are same kind, no considerations in hub type and all kind of risks are taken into considerations 
