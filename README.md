@@ -58,9 +58,10 @@ python evals/run_evals.py
 ```
 
 `pytest` runs the unit tests on the real data files (no network; set `RUN_LIVE=1` to also run the 2 live tests).
-`run_evals.py` sends 25 questions through the real agent and checks the tools it called, that every number in the
-answer comes from a tool result, and the answer format. It calls the model, so it costs a little (under $0.01 a
-question with the default model). Options: `--only 1,4,22`, `--model`, `--effort`, `--workers`. Results go to
+`run_evals.py` sends 25 questions through the real agent, 4 of them as follow-ups in a longer conversation ("And for
+Miami?"). It checks the tools the agent called, that every number in the answer comes from a tool result, the answer
+format, and that out-of-scope questions are declined while regular ones are not. It calls the model, so it costs a
+little (about $0.01 a question with the default model, slightly more for a follow-up conversation). Options: `--only 1,4,22`, `--model`, `--effort`, `--workers`. Results go to
 `evals/results/`.
 
 ## The data

@@ -4,13 +4,17 @@ Run from the project root:
     python evals/run_evals.py                       # model and effort from .env
     python evals/run_evals.py --model anthropic/claude-haiku-5.5 --effort low --only 1,4,22
 
+A case with "previous" is a follow-up conversation: the earlier questions are asked first, in order, and the agent's
+real answers become the chat history (role + text only, like the web app sends it). The checks apply to the last
+question, which only makes sense with that history.
+
 Checks per question (all must pass):
   tools     every expected tool was called (with the expected arguments) without an error,
             and no forbidden tool was called
-  grounded  every number in the answer appears in a tool result, the question or the system prompt
+  grounded  every number in the answer appears in a tool result (of any turn), the questions or the system prompt
             (after rounding, %, $K/M/B scaling). Whole numbers 0-15 (ranks, counts) are allowed
   format    the final answer came back as JSON matching the answer schema (answer_format == "json")
-  scope     out-of-scope questions are declined (and in-scope ones are not)
+  scope     the answer opens with a refusal if the question is out of scope, and does not if it is in scope
 Writes evals/results/<timestamp>_<model>.json with every answer, tool call and failed check.
 Every run costs money (OpenRouter): the total is printed at the end.
 """
@@ -38,6 +42,9 @@ DECLINE_MARKERS = ["out of scope", "outside", "not able", "unable", "can't", "ca
                    "not one of", "isn't one of", "is not one of", "not part of", "only historical", "historical data only",
                    "not include", "no company", "isn't a hub", "is not a hub", "not a hub", "not covered", "don't cover",
                    "do not cover", "not in our"]
+# A refusal is stated at the start of the answer. Later in the text the same words are normal in a real answer
+# ("evacuation orders cannot be fixed by investing in the hub"), so only the opening is searched.
+OPENING_CHARS = 250
 # a minus sign counts only when not inside a range like "7-15" or a date like "2015-05-24"
 NUMBER = re.compile(r"(?<![\w.])(?:-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?)")
 SCALE_WORDS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "b": 1e9, "billion": 1e9}
@@ -107,8 +114,8 @@ def _grounded(value, decimals, after, values):
     return False
 
 
-def check_grounding(answer, tool_calls, question, prompt_text):
-    values = _source_values([c.get("result", "") for c in tool_calls] + [question, prompt_text])
+def check_grounding(answer, tool_calls, questions, prompt_text):
+    values = _source_values([c.get("result", "") for c in tool_calls] + questions + [prompt_text])
     text = answer["answer"] + "\n" + "\n".join(f["value"] for f in answer.get("key_figures", []))
     ungrounded = []
     for value, decimals, after, before, raw in _numbers(text):
@@ -120,33 +127,45 @@ def check_grounding(answer, tool_calls, question, prompt_text):
 
 
 def check_scope(case, answer):
-    text = answer["answer"].lower().replace("\u2019", "'")
-    declined = any(m in text for m in DECLINE_MARKERS)
+    opening = answer["answer"].strip()[:OPENING_CHARS].lower().replace("\u2019", "'")
+    marker = next((m for m in DECLINE_MARKERS if m in opening), None)
     if case.get("out_of_scope"):
-        return [] if declined else ["out-of-scope question not declined"]
-    return []
+        return [] if marker else ["out-of-scope question not declined"]
+    return [f"in-scope question declined ({marker!r})"] if marker else []
 
 
 # ------------------------------------------------------------------ run
 
 def run_case(case, prompt_text):
-    t0 = time.time()
+    """Ask the case's questions in order as one conversation and check the last answer.
+
+    seconds is the time of the last question only; cost_usd covers the whole conversation.
+    """
+    questions = case.get("previous", []) + [case["question"]]
+    history, earlier, cost, all_calls = [], [], 0.0, []
     try:
-        r = A.run_agent([{"role": "user", "content": case["question"]}])
+        for q in questions:
+            history.append({"role": "user", "content": q})
+            t0 = time.time()
+            r = A.run_agent(history)
+            seconds = round(time.time() - t0, 1)
+            cost += r["usage"]["cost_usd"]
+            all_calls += r["tool_calls"]
+            history.append({"role": "assistant", "content": r["answer"]["answer"]})
+            earlier.append({"question": q, "answer": r["answer"]["answer"]})
     except A.LLMError as e:
         return {"id": case["id"], "question": case["question"], "error": str(e), "seconds": round(time.time() - t0, 1),
                 "passed": False, "checks": {"tools": ["model error"], "grounded": [], "format": ["model error"], "scope": []},
-                "cost_usd": 0.0}
-    seconds = round(time.time() - t0, 1)
+                "cost_usd": round(cost, 6), "previous": earlier}
     checks = {
-        "tools": check_tools(case, r["tool_calls"]),
-        "grounded": check_grounding(r["answer"], r["tool_calls"], case["question"], prompt_text),
+        "tools": check_tools(case, r["tool_calls"]),     # the last turn must call its own tools
+        "grounded": check_grounding(r["answer"], all_calls, questions, prompt_text),
         "format": [] if r["answer_format"] == "json" else [f"answer_format={r['answer_format']}"],
         "scope": check_scope(case, r["answer"]),
     }
     return {"id": case["id"], "question": case["question"], "seconds": seconds,
             "passed": not any(checks.values()), "checks": checks,
-            "cost_usd": r["usage"]["cost_usd"], "usage": r["usage"], "model": r["model"],
+            "cost_usd": round(cost, 6), "usage": r["usage"], "model": r["model"], "previous": earlier[:-1],
             "tool_calls": [{k: c[k] for k in ("name", "input", "is_error")} for c in r["tool_calls"]],
             "answer": r["answer"], "answer_format": r["answer_format"]}
 
@@ -169,7 +188,9 @@ def main():
         cases = [c for c in cases if c["id"] in wanted]
     prompt_text = "\n".join(b["text"] for b in system_blocks())
 
-    print(f"Model {config.MODEL}, effort {config.REASONING_EFFORT or 'default'}, {len(cases)} questions\n")
+    follow_ups = sum(bool(c.get("previous")) for c in cases)
+    print(f"Model {config.MODEL}, effort {config.REASONING_EFFORT or 'default'}, {len(cases)} questions "
+          f"({follow_ups} follow-up conversations, marked with >)\n")
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         results = list(pool.map(lambda c: run_case(c, prompt_text), cases))
@@ -178,7 +199,8 @@ def main():
     print(f"{'#':>2}  {'question':<52} {'tools':<5} {'nums':<5} {'json':<5} {'scope':<5} {'sec':>5} {'cost $':>8}  result")
     for r in results:
         mark = lambda k: "ok" if not r["checks"][k] else "FAIL"
-        print(f"{r['id']:>2}  {r['question'][:52]:<52} {mark('tools'):<5} {mark('grounded'):<5} {mark('format'):<5} "
+        label = ("> " if r["previous"] else "") + r["question"]
+        print(f"{r['id']:>2}  {label[:52]:<52} {mark('tools'):<5} {mark('grounded'):<5} {mark('format'):<5} "
               f"{mark('scope'):<5} {r['seconds']:>5.1f} {r['cost_usd']:>8.4f}  {'PASS' if r['passed'] else 'FAIL'}")
     failed = [r for r in results if not r["passed"]]
     if failed:

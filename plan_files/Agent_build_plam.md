@@ -163,7 +163,7 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 | `agent/tools.py` | **Done.** The 7 tools |
 | `agent/prompt.py` | **Done.** The system prompt: fixed rules, thresholds, KPI tables, assumptions, out of scope, examples from `data/agent_examples.json` |
 | `agent/agent.py` | **Done.** The agent loop: LLM on OpenRouter + tools, final answer in a JSON schema |
-| `evals/run_evals.py` | **Done.** Runs the 25 questions in `evals/cases.json` (from `data/agent_examples.json`) through the real agent. Checks per question: expected tools and arguments called, every number in the answer found in a tool result, JSON answer format, out-of-scope questions declined. Prints a pass/fail table with time and cost; `--model` / `--effort` to compare. Results in `evals/results/` (not committed) |
+| `evals/run_evals.py` | **Done.** Runs the 25 questions in `evals/cases.json` (from `data/agent_examples.json`) through the real agent. Checks per question: expected tools and arguments called, every number in the answer found in a tool result, JSON answer format, out-of-scope questions declined and in-scope ones not declined (refusal words are searched only in the first 250 characters). 4 cases are follow-up conversations: `previous` holds the earlier questions, which are really asked first, and the checks apply to the last answer. Prints a pass/fail table with time and cost; `--model` / `--effort` to compare. Results in `evals/results/` (not committed) |
 | `tests/` | **Done.** pytest (`python -m pytest`): build rules (thresholds, Storm Events filters, gap merging, severity, recovery, EAI, IPS), the 7 tools on the real data, tool schemas = function arguments, agent loop and API edge cases with a fake OpenRouter (plain-text / fenced / invalid answers, bad tool arguments, tool-round limit, 401 / 402 / 429 / network errors, history trimming). Live tests (Open-Meteo, bad OpenRouter key) run with `RUN_LIVE=1` |
 
 ### Eval results (2026-12-21)
@@ -176,6 +176,7 @@ Raw daily weather (~165,000 rows) is not stored. Other thresholds or dates after
 - The first run failed 3 questions on the number check: the model calculated numbers itself (a reduction, monthly shares, seasonal averages).
 - Fixed by adding these to the tools (`closure_days_avoided_per_year`, `by_month_share_pct`, `normal_by_season`, `pct_days_max_ge_90f` / `pct_days_min_le_32f`) and by a stricter prompt rule.
 - Haiku's one failure was a made-up cut-off value ("above 0.05").
+- 2026-12-22: cases 9, 11, 17 and 19 became follow-up conversations and the in-scope refusal check was added. The table above is from before this change. After it, only these 4 were run (gemini-3.8-flash, low): 4 / 4, $0.05 in total. The new refusal check also judged all 108 saved answers correctly.
 
 ## Project Requirements
 - Include some deterministic scoring or ranking logic (not only LLM output)
