@@ -26,7 +26,7 @@ pip install -r requirements.txt
 Create a file named `.env` in the project root (it is git-ignored):
 
 ```
-OPENROUTER_API_KEY=<your OpenRouter key>
+OPENROUTER_API_KEY=<I Put the openrouter key in the added docs file to submission>
 OPENROUTER_AGENT_MODEL=google/gemini-3.8-flash
 AGENT_REASONING_EFFORT=low
 ```
